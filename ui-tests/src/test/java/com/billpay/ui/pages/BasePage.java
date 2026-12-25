@@ -14,9 +14,9 @@ public abstract class BasePage extends Component {
         waitUntilIdle();
     }
 
-    /** False when the customer would have to scroll sideways. */
+    /** False when the customer would have to scroll sideways. A phone widens innerWidth with the page, clientWidth stays. */
     public boolean fitsTheWidth() {
         return Boolean.TRUE.equals(((JavascriptExecutor) driver).executeScript(
-                "return document.documentElement.scrollWidth <= window.innerWidth;"));
+                "return document.documentElement.scrollWidth <= document.documentElement.clientWidth;"));
     }
 }

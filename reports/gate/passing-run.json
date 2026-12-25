@@ -16,6 +16,22 @@
       "detail": "29 of 29 passed, 0 failed, 0 skipped"
     },
     {
+      "rule": "API critical tests",
+      "value": 51,
+      "limit": 51,
+      "kind": "all",
+      "ok": true,
+      "detail": "sign in and money, one failure is enough to block"
+    },
+    {
+      "rule": "UI critical tests",
+      "value": 17,
+      "limit": 17,
+      "kind": "all",
+      "ok": true,
+      "detail": "sign in and money, one failure is enough to block"
+    },
+    {
       "rule": "Code coverage",
       "value": 92.99867899603699,
       "limit": 70,
@@ -36,13 +52,102 @@
       "tests": 69,
       "failed": 0,
       "skipped": 0,
-      "failures": []
+      "failures": [],
+      "classes": {
+        "AccessTest": {
+          "tests": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "AccountsTest": {
+          "tests": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        "BillPaymentsTest": {
+          "tests": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "BillersTest": {
+          "tests": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "HttpRulesTest": {
+          "tests": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "IdempotencyTest": {
+          "tests": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "LoginTest": {
+          "tests": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "ParallelTransfersTest": {
+          "tests": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "RecurringPaymentsTest": {
+          "tests": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "RecurringRunTest": {
+          "tests": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "TransferLimitsTest": {
+          "tests": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "TransfersTest": {
+          "tests": 19,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
     },
     "UI": {
       "tests": 29,
       "failed": 0,
       "skipped": 0,
-      "failures": []
+      "failures": [],
+      "classes": {
+        "BillsTests": {
+          "tests": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "PhoneTests": {
+          "tests": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "RecurringTests": {
+          "tests": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "SignInTests": {
+          "tests": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        "TransferTests": {
+          "tests": 11,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
     }
   }
 }

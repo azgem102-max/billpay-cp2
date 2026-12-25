@@ -2,6 +2,8 @@ QUALITY GATE PASSED
 
   ok    API pass rate               100.0%   needs at least 95%   69 of 69 passed, 0 failed, 0 skipped
   ok    UI pass rate                100.0%   needs at least 95%   29 of 29 passed, 0 failed, 0 skipped
+  ok    API critical tests        51 of 51   needs all of them    sign in and money, one failure is enough to block
+  ok    UI critical tests         17 of 17   needs all of them    sign in and money, one failure is enough to block
   ok    Code coverage                92.9%   needs at least 70%   lines and branches of app/ that both suites ran together
   ok    No raw personal data         clean   needs clean          checked, nothing found
 

@@ -15,6 +15,7 @@ import org.testng.annotations.Test;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 import static com.billpay.ui.data.Money.sar;
 import static org.testng.Assert.assertEquals;
@@ -65,14 +66,15 @@ public class TransferTests extends BaseTest {
 
     @Severity(SeverityLevel.CRITICAL)
     @Test(dataProvider = "transferMistakes", dataProviderClass = Cases.class,
-            description = "A refused transfer shows its message at the right place and moves no money")
+            description = "A refused transfer says why, at the right place, and moves no money")
     public void mistakeIsShownAtTheRightPlace(Cases.Mistake mistake) {
         HomePage home = signIn(mistake.customer());
         BigDecimal before = home.totalBalance();
         TransferPage form = home.shell().transfer()
                 .fill(mistake.customer().mainAccount(), mistake.iban(), mistake.amount(), "").sendRefused();
         Evidence.shot("Message for " + mistake);
-        assertEquals(form.placesWithAMessage(), List.of(mistake.place()), "Places with a message");
+        assertEquals(form.messages().keySet(), Set.of(mistake.place()), "Places with a message");
+        assertEquals(form.messages().get(mistake.place()), mistake.message(), "What the customer reads");
 
         home = form.shell().home();
         assertEquals(home.totalBalance(), before, "No money moved");

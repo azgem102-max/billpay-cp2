@@ -13,7 +13,6 @@ public final class Shell extends Component {
     private static final By BILLS = testId("nav-bills");
     private static final By RECURRING = testId("nav-recurring");
     private static final By SIGN_OUT = testId("logout");
-    private static final By TOAST = testId("toast");
 
     Shell(WebDriver driver) {
         super(driver);
@@ -21,10 +20,6 @@ public final class Shell extends Component {
 
     public String userName() {
         return text(USER);
-    }
-
-    public String toast() {
-        return text(TOAST);
     }
 
     @Step("Open Home")

@@ -26,6 +26,11 @@ public final class TestDesk {
         return ledger;
     }
 
+    /** For the test that a wrong key opens nothing. */
+    public static Response refusedWithKey(String key, Method method, String path) {
+        return new Http(Map.of("X-Test-Key", key)).send(method, path, null, "error");
+    }
+
     private static Http http() {
         return new Http(Map.of("X-Test-Key", Config.testKey()));
     }

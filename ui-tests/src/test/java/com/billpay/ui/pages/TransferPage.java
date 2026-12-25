@@ -5,6 +5,9 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public final class TransferPage extends SignedInPage {
 
@@ -49,13 +52,14 @@ public final class TransferPage extends SignedInPage {
         return this;
     }
 
-    /** Every place that shows a message now, so a test also sees a message that is one too many. */
-    public List<String> placesWithAMessage() {
-        return PLACES.stream().filter(place -> hasMessage(testId(place))).toList();
+    /** Every message on the page with its place, so a test also sees a message that is one too many. */
+    public Map<String, String> messages() {
+        return PLACES.stream().filter(place -> hasMessage(testId(place)))
+                .collect(Collectors.toMap(Function.identity(), place -> text(testId(place))));
     }
 
     private boolean hasAnyMessage() {
-        return !placesWithAMessage().isEmpty();
+        return PLACES.stream().anyMatch(place -> hasMessage(testId(place)));
     }
 
     public String iban() {

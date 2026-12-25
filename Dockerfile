@@ -2,7 +2,7 @@
 #   docker build --target test .      the app with the coverage recorder around it, for the test stages
 #   docker build --target release .   the plain app, what we would deliver
 # Neither has test data inside. Mount the folder at /data and set BILLPAY_PASSWORD.
-FROM python:3.13-slim AS base
+FROM python:3.13.18-slim AS base
 WORKDIR /app
 COPY app/ /app/
 ENV BILLPAY_HOST=0.0.0.0 BILLPAY_DB=/tmp/billpay.db BILLPAY_DATA=/data PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1

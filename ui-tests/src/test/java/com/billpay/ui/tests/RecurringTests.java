@@ -17,7 +17,6 @@ import java.util.List;
 
 import static com.billpay.ui.data.Money.sar;
 import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
 
 @Epic("BillPay 2.0 web page")
 @Feature("Recurring payments")
@@ -68,7 +67,7 @@ public class RecurringTests extends BaseTest {
                 .createRefused("Office electricity", 5001, "200.00", 32);
         Evidence.shot("Payment day 32");
 
-        assertFalse(recurring.dayError().isBlank(), "The message must say something");
+        assertEquals(recurring.dayError(), "The day must be a whole number from 1 to 31.", "Message at the day");
         assertEquals(recurring.count(), 0, "Nothing was created");
     }
 }

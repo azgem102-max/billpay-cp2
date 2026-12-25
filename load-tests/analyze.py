@@ -57,6 +57,7 @@ def stats(samples):
     seconds = (max(s["end"] for s in samples) - min(s["start"] for s in samples)) / 1000
     return {
         "requests": len(times),
+        "seconds": round(seconds, 1),
         "errors": errors,
         "error_percent": round(100 * errors / len(times), 3),
         "throughput_rps": round(len(times) / max(seconds, 0.001), 2),
@@ -334,7 +335,7 @@ def main():
     else:
         money = f" {ledger['money_lost']:,.2f} SAR is missing from the ledger."
     result["executive_summary"] = (
-        f"With up to {top} customers at the same time, BillPay answered {total['requests']} requests in {seconds} seconds: "
+        f"With up to {top} customers at the same time, BillPay answered {total['requests']} requests in {total['seconds']:.0f} seconds: "
         f"{total['throughput_rps']:g} per second, 95% of them within {total['p95_ms']:g} ms, {total['error_percent']:g}% errors. "
         + ("It meets every criterion." if not broken else "It does not pass: " + ", ".join(broken) + ".") + money)
     result["series"] = series

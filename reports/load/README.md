@@ -39,7 +39,7 @@ JMeter counts whole milliseconds, so 1 ms can also mean a little less. There is 
 
 | What I saw | Why |
 |---|---|
-| In the normal run most transfers take 1 ms, but about every ten seconds one takes around 30 ms, 34 ms at worst. 34 of 4,085 transfers took more than 10 ms, too few to move the p99. | SQLite collects new data in a log and moves it into the main file when the log is full. The customer who fills it waits for that. I sent 1,500 transfers one by one on my own computer and read the counter in the log: the log was full 11 times, every 125 transfers or so, and those were the slow ones. |
+| In the normal run most transfers take 1 ms, but about every ten seconds one takes around 30 ms, 34 ms at worst. 34 of 4,085 transfers took more than 10 ms, too few to move the p99. | SQLite collects new data in a log and moves it into the main file when the log is full. The customer who fills it waits for that. I checked this by hand on my own computer, so there is no report of it here: I sent 1,500 transfers one by one and read the counter in the log. The log was full 11 times, every 125 transfers or so, and those were the slow ones. |
 | In the run without pauses the speed drops to 1,021 per second at 43 users, between 1,235 and 1,292 on both sides. The slowest answer of the whole run, 810 ms, is from there. | In that second the app hardly used the processor, so it was waiting for something, probably the disk. It happened once, on a machine that GitHub shares between many users. I cannot prove the reason. |
 | Without pauses the memory of the app grows from 28 MB to 455 MB with 192 users. | SQLite keeps a cache of up to 2 MB for every open connection, and every user has one. When the users leave it falls to 101 MB, so this is not a leak. |
 

@@ -28,7 +28,7 @@ services:
       retries: 15
 
   chrome:
-    image: selenium/standalone-chrome:4
+    image: selenium/standalone-chrome:4.55.0-20261212      # an exact version: a new Chrome must not turn a build red over night
     profiles: ["ui"]
     shm_size: 2gb
     ports: ["4444:4444"]

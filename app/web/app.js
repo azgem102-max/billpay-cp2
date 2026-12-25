@@ -71,6 +71,14 @@ const amountOf = (text) => {
   const t = text.replace(/[,\s]/g, '');
   return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : null;
 };
+
+/** What is wrong with a typed amount, in the customer's words. Empty when it can be sent. */
+const amountProblem = (text) => {
+  if (!text.trim()) return 'Enter an amount.';
+  if (/^\d+\.\d{3,}$/.test(text.replace(/[,\s]/g, ''))) return 'The amount can have at most 2 decimals.';
+  return amountOf(text) > 0 ? '' : 'Enter an amount above zero, like 250.00.';
+};
+
 const big = (value, testid) => el('p.big', el('span', { testid }, value), el('span.cur', 'SAR'));
 
 /** A key for one payment. randomUUID is missing on plain http hosts, so there is a fallback. */
@@ -491,7 +499,7 @@ function showTransfer({ draft, error } = {}) {
       e.preventDefault();
       banner.textContent = '';
       const value = amountOf(amountInput.value); const to = clean(iban.input.value);
-      amount.set(!amountInput.value.trim() ? 'Enter an amount.' : value === null || value <= 0 ? 'Enter an amount above zero, like 250.00.' : '');
+      amount.set(amountProblem(amountInput.value));
       iban.set(!to ? 'Enter the IBAN to send to.' : !/^SA\d{22}$/.test(to) ? 'This IBAN is not complete. It is SA and 22 digits.' : '');
       const wrong = [amountInput, iban.input].find((i) => i.hasAttribute('aria-invalid'));
       if (wrong) { wrong.focus(); return; }
@@ -620,7 +628,8 @@ function showBills() {
           e.preventDefault();
           error.textContent = '';
           const value = amountOf(amount.input.value);
-          if (value === null || value <= 0) { error.textContent = amount.input.value.trim() ? 'Enter an amount above zero, like 250.00.' : 'Enter an amount.'; amount.input.focus(); return; }
+          error.textContent = amountProblem(amount.input.value);
+          if (error.textContent) { amount.input.focus(); return; }
           busy(confirm, async () => {
             try {
               const done = await api('/bill-payments', { method: 'POST', body: { from_account: Number(from.input.value), saved_biller_id: b.saved_biller_id, amount: value } });
@@ -715,7 +724,7 @@ function showRecurring() {
       e.preventDefault();
       banner.textContent = '';
       const value = amountOf(amount.input.value); const d = payDay.input.value.trim();
-      amount.set(!amount.input.value.trim() ? 'Enter an amount.' : value === null || value <= 0 ? 'Enter an amount above zero, like 250.00.' : '');
+      amount.set(amountProblem(amount.input.value));
       payDay.set(/^-?\d+$/.test(d) ? '' : 'Enter a day from 1 to 31.');
       const wrong = [amount, payDay].find((f) => f.input.hasAttribute('aria-invalid'));
       if (wrong) { wrong.input.focus(); return; }
