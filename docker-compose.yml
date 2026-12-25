@@ -1,0 +1,42 @@
+# The test environment. Set BILLPAY_PASSWORD and BILLPAY_TEST_KEY in the shell first, there is no default.
+#   docker compose up -d --build --wait app               the app alone, for API and load tests
+#   docker compose --profile ui up -d --build --wait      the app and a browser, for UI tests
+services:
+  app:
+    build:
+      context: .
+      target: test
+    init: true
+    ports: ["8085:8085"]
+    # Chrome opens every address that ends in "app" with https, the host name "app" too, and we only speak http.
+    # So the browser has to use http://billpay:8085.
+    networks:
+      default:
+        aliases: [billpay]
+    environment:
+      BILLPAY_PASSWORD: ${BILLPAY_PASSWORD:?set BILLPAY_PASSWORD in your shell first}
+      BILLPAY_TEST_KEY: ${BILLPAY_TEST_KEY:?set BILLPAY_TEST_KEY in your shell first}
+      BILLPAY_DATA: /data
+      COVERAGE_FILE: /coverage/.coverage
+    volumes:
+      - ./test-data:/data:ro
+      - ./out/coverage:/coverage
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8085/api/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  chrome:
+    image: selenium/standalone-chrome:4
+    profiles: ["ui"]
+    shm_size: 2gb
+    ports: ["4444:4444"]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:4444/status | grep -q '\"ready\": *true'"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
