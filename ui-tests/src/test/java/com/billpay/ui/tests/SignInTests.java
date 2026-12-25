@@ -38,6 +38,7 @@ public class SignInTests extends BaseTest {
         assertEquals(home.shell().userName(), Customers.HAPPY.fullName(), "Name in the bar");
         assertEquals(home.accounts(), Map.of(1001, sar("10000.00"), 1002, sar("2500.00")), "Accounts");
         assertEquals(home.totalBalance(), sar("12500.00"), "Total of both accounts");
+        org.testng.Assert.fail("Deliberate gate test");
     }
 
     @Severity(SeverityLevel.CRITICAL)
