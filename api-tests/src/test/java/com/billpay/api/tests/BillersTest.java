@@ -54,6 +54,8 @@ public class BillersTest extends BaseTest {
         BillPay api = BillPay.signIn(Customers.fresh());
         saveElectricityBill(api);
         assertRefused(api.saveBiller(Bodies.biller(1, "E-654321")), 409, "ALREADY_SAVED");
+        api.saveBiller(Bodies.biller(1, "E-654322")).then().statusCode(201);   // the bill of a second home
+        api.saveBiller(Bodies.biller(2, "E-654321")).then().statusCode(201);   // the same number at another company
     }
 
     @Test(description = "A customer cannot delete someone else's saved biller")
