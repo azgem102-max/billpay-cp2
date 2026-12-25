@@ -1,0 +1,9 @@
+{
+  "source": "Capstone CP2, written down before the first run",
+  "applies_to": "all measured requests together, from the first to the last one",
+  "criteria": [
+    { "id": "p95_ms", "label": "p95 response time", "unit": "ms", "rule": "at most", "limit": 2000 },
+    { "id": "error_percent", "label": "Error rate", "unit": "%", "rule": "at most", "limit": 1 },
+    { "id": "throughput_rps", "label": "Throughput", "unit": "requests/s", "rule": "at least", "limit": 20 }
+  ]
+}
