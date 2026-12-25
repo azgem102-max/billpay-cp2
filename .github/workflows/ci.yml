@@ -12,10 +12,11 @@ on:
 permissions:
   contents: read
 
-# A new commit makes the older run of the same branch worthless, so it is stopped.
+# A new commit makes the older run of the same pull request worthless, so it is stopped. A run on main always ends.
+# The number of the pull request is the key: the name of a branch could be chosen to stop a run on main.
 concurrency:
-  group: ci-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Stage 1. The cheapest checks first: a broken file or raw personal data stops everything within a minute.
