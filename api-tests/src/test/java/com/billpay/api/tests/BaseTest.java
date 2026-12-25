@@ -7,6 +7,7 @@ import com.billpay.api.data.Bodies;
 import com.billpay.api.data.Customer;
 import io.restassured.response.Response;
 import org.testng.ITest;
+import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.BeforeSuite;
@@ -38,6 +39,11 @@ public abstract class BaseTest implements ITest {
 
     @BeforeClass
     public void startFromTheSeedData() {
+        TestDesk.reset();
+    }
+
+    @AfterClass(alwaysRun = true)
+    public void leaveNothingBehind() {
         TestDesk.reset();
     }
 

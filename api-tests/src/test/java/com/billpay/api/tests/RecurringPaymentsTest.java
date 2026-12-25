@@ -35,18 +35,23 @@ public class RecurringPaymentsTest extends BaseTest {
         BillPay.signIn(customer).recurringPayments().then().statusCode(200).body("", empty());
     }
 
-    @Test(description = "A new amount and day are saved and move the next payment")
+    @Test(description = "A new amount and day are saved and move the next payment, and no other payment")
     public void changesAmountAndDay() {
         Customer customer = Customers.fresh();
         BillPay api = BillPay.signIn(customer);
-        int id = schedule(customer, 10).path("schedule_id");
+        int electricity = saveElectricityBill(api);
+        api.schedule(Bodies.recurring(customer, electricity, "60", 23)).then().statusCode(201);
+        int id = api.schedule(Bodies.recurring(customer, electricity, "50", 10)).path("schedule_id");
 
-        api.changeSchedule(id, Map.of("amount", 75.5, "pay_day", 16)).then().statusCode(200);
+        api.changeSchedule(id, Map.of("amount", 75.5, "pay_day", 16)).then().statusCode(200)
+                .body("schedule_id", equalTo(id));
         Response list = api.recurringPayments();
         list.then().statusCode(200)
-                .body("pay_day", contains(16))
-                .body("next_run_date", contains("2026-11-16"));
-        assertEquals(money(list, "[0].amount"), "75.50");
+                .body("pay_day", contains(23, 16))
+                .body("next_run_date", contains("2026-11-23", "2026-11-16"));
+        assertEquals(money(list, "[0].amount"), "60.00", "the other payment");
+        assertEquals(money(list, "[1].amount"), "75.50");
+        assertRefused(api.changeSchedule(id, Map.of("note", "nothing to change")), 400, "INVALID_FIELD");
     }
 
     @Test(description = "A cancelled payment stays cancelled")
@@ -70,6 +75,46 @@ public class RecurringPaymentsTest extends BaseTest {
         assertRefused(stranger.changeSchedule(id, Map.of("amount", 1)), 404, "NOT_FOUND");
         assertRefused(stranger.cancelSchedule(id), 404, "NOT_FOUND");
         BillPay.signIn(owner).recurringPayments().then().body("status", contains("active"));
+    }
+
+    @Test(description = "Nobody can plan a payment from someone else's account")
+    public void otherAccountCannotBeTheSource() {
+        BillPay thief = BillPay.signIn(Customers.fresh());
+        Customer owner = Customers.fresh();
+        assertRefused(thief.schedule(Bodies.recurring(owner, saveElectricityBill(thief), "50", 10)),
+                403, "NOT_YOUR_ACCOUNT");
+        thief.recurringPayments().then().statusCode(200).body("", empty());
+    }
+
+    @Test(description = "Someone else's saved biller cannot be planned")
+    public void otherCustomersBillerCannotBePlanned() {
+        int notMine = saveElectricityBill(BillPay.signIn(Customers.fresh()));
+        Customer customer = Customers.fresh();
+        BillPay api = BillPay.signIn(customer);
+        assertRefused(api.schedule(Bodies.recurring(customer, notMine, "50", 10)), 404, "BILLER_NOT_FOUND");
+        api.recurringPayments().then().statusCode(200).body("", empty());
+    }
+
+    @Test(description = "A suspended account cannot plan a payment")
+    public void suspendedAccountCannotPlan() {
+        Customer customer = Customers.number(Customers.SUSPENDED);
+        assertRefused(schedule(customer, 10), 422, "ACCOUNT_NOT_ACTIVE");
+        BillPay.signIn(customer).recurringPayments().then().statusCode(200).body("", empty());
+    }
+
+    @Test(description = "20000 can be planned, one halala more cannot, neither new nor as a change")
+    public void amountHasALimit() {
+        Customer customer = Customers.fresh();
+        BillPay api = BillPay.signIn(customer);
+        int electricity = saveElectricityBill(api);
+        assertRefused(api.schedule(Bodies.recurring(customer, electricity, "20000.01", 10)),
+                400, "INVALID_FIELD", "amount");
+
+        Response planned = api.schedule(Bodies.recurring(customer, electricity, "20000", 10));
+        planned.then().statusCode(201);
+        assertRefused(api.changeSchedule(planned.path("schedule_id"), Map.of("amount", 20000.01)),
+                400, "INVALID_FIELD", "amount");
+        assertEquals(money(api.recurringPayments(), "[0].amount"), "20000.00");
     }
 
     private static Response schedule(Customer customer, int payDay) {

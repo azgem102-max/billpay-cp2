@@ -21,7 +21,8 @@ public final class Customers {
     private static final int FIRST_SPARE = 9;
     private static final Map<Integer, Customer> ALL = Csv.read(Path.of("..", "test-data", "customers.masked.csv"))
             .stream()
-            .map(row -> new Customer(Integer.parseInt(row.get("customer_id")), row.get("username"), row.get("iban")))
+            .map(row -> new Customer(Integer.parseInt(row.get("customer_id")), row.get("username"),
+                    row.get("full_name").replace("Customer", "C*******"), row.get("iban")))
             .collect(Collectors.toMap(Customer::id, Function.identity()));
     private static final AtomicInteger NEXT = new AtomicInteger(FIRST_SPARE);
 
