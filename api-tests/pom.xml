@@ -119,6 +119,7 @@
                 <version>2.18.0</version>
                 <configuration>
                     <reportVersion>${allure.cli.version}</reportVersion>
+                    <singleFile>true</singleFile>
                     <resultsDirectory>${allure.results.directory}</resultsDirectory>
                 </configuration>
             </plugin>
