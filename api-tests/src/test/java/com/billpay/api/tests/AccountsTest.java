@@ -55,6 +55,7 @@ public class AccountsTest extends BaseTest {
         assertEquals(moneyList(history, "amount"), List.of("-25.50", "40.00", "-100.00"));
         assertEquals(moneyList(history, "balance_after"), List.of("99914.50", "99940.00", "99900.00"));
         api.transactions(customer.account(), "1").then().statusCode(200).body("type", contains("bill"));
+        api.transactions(customer.account(), "100").then().statusCode(200).body("size()", equalTo(3));
     }
 
     @Test(dataProvider = Cases.FROM_CSV, dataProviderClass = Cases.class, description = "Bad history limit")

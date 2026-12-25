@@ -6,7 +6,7 @@ Rules, with the limits in ci/gate.json:
   1. Each suite passes at least 95% of its tests. The suites are judged one by one, because in a shared
      percentage a big suite hides the failures of a small one.
   2. The critical tests all pass: sign in, access and everything that moves money. A bank that pays twice breaks
-     3 of 83 tests, which is 96.4%, so the percentage alone would release it.
+     3 of 85 tests, which is 96.4%, so the percentage alone would release it.
   3. No test got lost. A suite with fewer tests than planned is blocked, even when the rest passes.
   4. The suites together run at least 70% of the app's code.
   5. Every --check NAME=OUTCOME is "success", for example the scan for raw personal data in the reports.

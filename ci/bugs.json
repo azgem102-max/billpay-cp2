@@ -196,5 +196,13 @@
     "file": "app/bank.py",
     "find": "SET amount_halalas = ? WHERE schedule_id = ?\"",
     "replace": "SET amount_halalas = ? WHERE schedule_id > -?\""
+  },
+  {
+    "id": "B25",
+    "name": "December gets skipped",
+    "story": "The calendar jumps from November to January, so the bill of December is never paid.",
+    "file": "app/rules.py",
+    "find": "(year + 1, 1) if month == 12 else (year, month + 1)",
+    "replace": "(year + 1, 1) if month >= 11 else (year, month + 1)"
   }
 ]

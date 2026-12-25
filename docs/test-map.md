@@ -1,6 +1,6 @@
 # What is tested, and what is not
 
-One row for each rule of the bank: what can go wrong, which tests watch it, and which planted bug proved that they do. The bugs B01 to B24 are explained in the [bug hunt](../reports/bug-hunt/README.md).
+One row for each rule of the bank: what can go wrong, which tests watch it, and which planted bug proved that they do. The bugs B01 to B25 are explained in the [bug hunt](../reports/bug-hunt/README.md).
 
 | Rule | What can go wrong | API tests | UI tests | Planted bug |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ One row for each rule of the bank: what can go wrong, which tests watch it, and 
 | No account goes below zero | Ten transfers at once spend the same money | `TransfersTest`, `ParallelTransfersTest` | row "one riyal short", `billLargerThanTheBalanceIsRefused` | B01 |
 | 20,000 SAR in one payment, 50,000 SAR in one day | The limit is one step too early or too late, or it forgets bills and monthly payments | `TransferLimitsTest`, `ParallelTransfersTest`, `BillPaymentsTest`, `RecurringPaymentsTest` | row "over the limit of one transfer" | B05, B15, B21 |
 | The same order is paid once | A double click pays twice, or the key of a stranger blocks my transfer | `IdempotencyTest`, `ParallelTransfersTest` | `doubleClickOnConfirmPaysOnce` | B04, B19 |
-| A monthly bill is paid on the right day, once, with its own amount | Day 31 skips November, a payment lands on a Friday, or a saved change pays again | `RecurringPaymentsTest`, `RecurringRunTest` | `nextDateFollowsTheCalendar`, `paymentLeavesTheAccountOnItsDay` | B06, B10, B20, B24 |
+| A monthly bill is paid on the right day, once, with its own amount | Day 31 skips November, a payment lands on a Friday, a saved change pays again, or December is skipped | `RecurringPaymentsTest`, `RecurringRunTest`, `NewYearTest` | `nextDateFollowsTheCalendar`, `paymentLeavesTheAccountOnItsDay` | B06, B10, B20, B24, B25 |
 | Too little money: one more try on the next business day | A bill is silently never paid | `RecurringRunTest` | none | B11 |
 | Names are masked on receipts and statements | The other side learns a full name | `TransfersTest`, `IdempotencyTest`, `AccountsTest` | none | B12, B18 |
 | A mistake is explained in the right words, at the right field | The customer does not know what to change | error code and field in `TransfersTest` | seven rows in `transfer_mistakes.csv` | none, but it found a [real bug](../reports/gate/README.md) |
