@@ -106,7 +106,8 @@ def run_suite(work, port, maven):
 
 
 def names(failures):
-    return sorted({f["test"].split("[")[0].split("(")[0] for f in failures})
+    every = {f["test"].split("[")[0].split("(")[0] for f in failures}
+    return sorted({n for n in every if not n.endswith(".")} or every)      # a setup that broke has no name, the tests say more
 
 
 def markdown(result):
