@@ -1,0 +1,3 @@
+# In a real project the raw file never enters a repository. Make it again with: python make_customers.py
+customers.raw.csv
+__pycache__/

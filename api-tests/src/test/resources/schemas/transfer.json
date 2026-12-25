@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "GET /api/transfers/{reference}",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reference",
+    "status",
+    "from_account",
+    "to_iban",
+    "to_name",
+    "amount",
+    "currency",
+    "note",
+    "created_at"
+  ],
+  "properties": {
+    "reference": {
+      "type": "string",
+      "pattern": "^TR\\d{10}$"
+    },
+    "status": {
+      "enum": [
+        "completed"
+      ]
+    },
+    "from_account": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "to_iban": {
+      "type": "string",
+      "pattern": "^SA\\d{22}$"
+    },
+    "to_name": {
+      "type": "string",
+      "pattern": "^[A-Z]\\*+ \\d{4}$"
+    },
+    "amount": {
+      "type": "number",
+      "multipleOf": 0.01,
+      "minimum": 0.01,
+      "maximum": 20000
+    },
+    "currency": {
+      "enum": [
+        "SAR"
+      ]
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|\\+00:00)$"
+    }
+  }
+}

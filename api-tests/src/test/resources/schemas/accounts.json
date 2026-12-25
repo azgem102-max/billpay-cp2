@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "GET /api/accounts",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "account_id",
+      "name",
+      "iban",
+      "currency",
+      "balance",
+      "status"
+    ],
+    "properties": {
+      "account_id": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "iban": {
+        "type": "string",
+        "pattern": "^SA\\d{22}$"
+      },
+      "currency": {
+        "enum": [
+          "SAR"
+        ]
+      },
+      "balance": {
+        "type": "number",
+        "multipleOf": 0.01,
+        "minimum": 0
+      },
+      "status": {
+        "enum": [
+          "active",
+          "suspended"
+        ]
+      }
+    }
+  },
+  "minItems": 1
+}

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: "full: 0 to 50 users in 60 s, 5 minutes, 30 s down. short: the same 50 users in about a minute."
+        description: "full: 0 to 50 users in 60 s, 5 minutes, 30 s down, and beside it the search for the limit. short: the same 50 users in about a minute."
         type: choice
         options: [full, short]
         default: full
@@ -22,7 +22,11 @@ env:
 
 jobs:
   load-test:
-    name: 50 customers at the same time
+    name: ${{ matrix.run == 'limit' && 'How far can it go?' || '50 customers at the same time' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJSON(inputs.profile == 'short' && '["normal"]' || '["normal", "limit"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -59,12 +63,14 @@ jobs:
 
       - name: Run the load test
         env:
-          PROFILE: ${{ inputs.profile || 'full' }}
+          PROFILE: ${{ matrix.run == 'limit' && 'limit' || inputs.profile || 'full' }}
         run: |
           python load-tests/make_users.py
           case "$PROFILE" in
             full)  profile="-Jusers=50 -Jrampup=60 -Jhold=300 -Jrampdown=30" ;;
             short) profile="-Jusers=50 -Jrampup=15 -Jhold=45 -Jrampdown=10" ;;
+            # Nobody pauses, and one user after the other joins. 1 SAR each time, to stay below the daily limit.
+            limit) profile="-Jusers=192 -Jrampup=192 -Jhold=5 -Jrampdown=1 -Jpause=0 -Jtop=1" ;;
           esac
           # Once a second: time, processor time and memory of the app, so that a bottleneck is measured and not guessed.
           tick=$((1000 / $(getconf CLK_TCK)))
@@ -76,20 +82,28 @@ jobs:
           jmeter -n -t load-tests/billpay-load.jmx $profile -l "$RESULTS/results.jtl" -j "$RESULTS/jmeter.log"
           kill "$watcher"
 
+      - name: Find the limit
+        if: matrix.run == 'limit'
+        run: |
+          python load-tests/find_limit.py "$RESULTS/results.jtl"
+          cat "$RESULTS/limit.md" >> "$GITHUB_STEP_SUMMARY"
+          rm "$RESULTS/results.jtl"                  # hundreds of thousands of lines, limit.json holds the numbers
+
       - name: Judge the run
+        if: matrix.run == 'normal'
         run: python load-tests/analyze.py "$RESULTS/results.jtl" --server-stats "$RESULTS/server.csv"
 
       - name: Make the JMeter dashboard
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.run == 'normal' }}
         run: jmeter -g "$RESULTS/results.jtl" -o "$RESULTS/dashboard" -j "$RESULTS/dashboard.log"
 
       - name: Show the summary on the run page
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.run == 'normal' }}
         run: cat "$RESULTS/summary.md" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: load-test-results
+          name: ${{ matrix.run == 'limit' && 'limit-results' || 'load-test-results' }}
           path: load-tests/results
           if-no-files-found: error

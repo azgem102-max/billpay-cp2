@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "GET /api/recurring-payments",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schedule_id",
+      "from_account",
+      "saved_biller_id",
+      "biller_name",
+      "nickname",
+      "amount",
+      "pay_day",
+      "next_run_date",
+      "status"
+    ],
+    "properties": {
+      "schedule_id": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "from_account": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "saved_biller_id": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "biller_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "nickname": {
+        "type": "string",
+        "minLength": 1
+      },
+      "amount": {
+        "type": "number",
+        "multipleOf": 0.01,
+        "minimum": 0.01
+      },
+      "pay_day": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 31
+      },
+      "next_run_date": {
+        "type": "string",
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+      },
+      "status": {
+        "enum": [
+          "active",
+          "cancelled"
+        ]
+      }
+    }
+  }
+}

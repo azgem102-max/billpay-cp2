@@ -1,0 +1,21 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="BillPay API" verbose="1">
+    <listeners>
+        <listener class-name="com.billpay.api.tests.SentenceReport"/>
+    </listeners>
+    <test name="BillPay API">
+        <classes>
+            <class name="com.billpay.api.tests.HttpRulesTest"/>
+            <class name="com.billpay.api.tests.LoginTest"/>
+            <class name="com.billpay.api.tests.AccountsTest"/>
+            <class name="com.billpay.api.tests.TransfersTest"/>
+            <class name="com.billpay.api.tests.TransferLimitsTest"/>
+            <class name="com.billpay.api.tests.IdempotencyTest"/>
+            <class name="com.billpay.api.tests.ParallelTransfersTest"/>
+            <class name="com.billpay.api.tests.BillersTest"/>
+            <class name="com.billpay.api.tests.BillPaymentsTest"/>
+            <class name="com.billpay.api.tests.RecurringPaymentsTest"/>
+            <class name="com.billpay.api.tests.RecurringRunTest"/>
+        </classes>
+    </test>
+</suite>

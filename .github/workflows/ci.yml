@@ -1,0 +1,250 @@
+name: BillPay CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 23 * * *"     # 23:00 UTC is 02:00 in Riyadh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new commit makes the older run of the same pull request worthless, so it is stopped. A run on main always ends.
+# The number of the pull request is the key: the name of a branch could be chosen to stop a run on main.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Stage 1. The cheapest checks first: a broken file or raw personal data stops everything within a minute.
+  check:
+    name: Check code and data
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Compile all Python
+        run: python -m compileall -q app ci load-tests test-data
+      - name: Static analysis with ruff
+        run: |
+          pip install --quiet ruff==0.17.8
+          ruff check --config ci/ruff.toml --output-format github app ci load-tests test-data
+      - name: Make the invented raw customers to compare with
+        run: python test-data/make_customers.py
+      - name: Masking tests
+        run: python -m unittest discover -s test-data -v
+      - name: Tests of the quality gate
+        run: python -m unittest discover -s ci -v
+      - name: Scan the repository for raw personal data
+        # The report page shows the before and after of one invented customer, like test-data/before-after.md.
+        run: python test-data/mask_data.py scan . --shows-comparison billpay-report.html
+
+  # Stage 2. Two suites side by side. A failing test does not stop these jobs: they hand their reports over,
+  # and the quality gate decides.
+  api-tests:
+    name: API tests
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: api-tests/pom.xml
+      - name: Make the passwords of this run
+        run: bash ci/make-passwords.sh
+      - name: Start the app
+        run: mkdir -p out/coverage && docker compose up -d --build --wait app
+      - name: Run the API suite
+        run: mvn -B -ntp -f api-tests/pom.xml test -Dmaven.test.failure.ignore=true
+      - name: Build the Allure report
+        if: ${{ !cancelled() }}
+        continue-on-error: true      # the gate judges the JUnit report, this one is for people
+        run: mvn -B -ntp -f api-tests/pom.xml allure:report
+      - name: Stop the app and keep its coverage
+        if: ${{ !cancelled() }}
+        run: |
+          docker compose stop app      # the recorder saves its file when the app ends
+          docker compose logs --no-color app > api-tests/target/app.log
+      - name: Publish the JUnit report
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: api-junit
+          path: api-tests/target/surefire-reports/junitreports
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish the Allure report and the app log
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: api-allure
+          path: |
+            api-tests/target/site/allure-maven-plugin
+            api-tests/target/allure-results
+            api-tests/target/app.log
+          retention-days: 30
+      - name: Publish the coverage
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: api-coverage
+          path: out/coverage
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove the test environment
+        if: always()
+        run: docker compose down -v
+
+  ui-tests:
+    name: UI tests
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: ui-tests/pom.xml
+      - name: Make the passwords of this run
+        run: bash ci/make-passwords.sh
+      - name: Start the app and Chrome
+        run: mkdir -p out/coverage && docker compose --profile ui up -d --build --wait
+      - name: Run the UI suite
+        env:
+          BILLPAY_PAGE_URL: http://billpay:8085      # the name of the app inside the Docker network, where Chrome runs
+        run: mvn -B -ntp -f ui-tests/pom.xml test -Denv=ci -Dmaven.test.failure.ignore=true
+      - name: Build the Allure report
+        if: ${{ !cancelled() }}
+        continue-on-error: true      # the gate judges the JUnit report, this one is for people
+        run: mvn -B -ntp -f ui-tests/pom.xml allure:report
+      - name: Stop the app and keep its coverage
+        if: ${{ !cancelled() }}
+        run: |
+          docker compose stop app      # the recorder saves its file when the app ends
+          docker compose logs --no-color app > ui-tests/target/app.log
+      - name: Publish the JUnit report
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-junit
+          path: ui-tests/target/surefire-reports/junitreports
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish the Allure report, the pictures and the app log
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-allure
+          path: |
+            ui-tests/target/site/allure-maven-plugin
+            ui-tests/target/allure-results
+            ui-tests/target/steps
+            ui-tests/target/screenshots
+            ui-tests/target/app.log
+          retention-days: 30
+      - name: Publish the coverage
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-coverage
+          path: out/coverage
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove the test environment
+        if: always()
+        run: docker compose --profile ui down -v
+
+  # Stage 3. The decision. It also runs when a suite broke down: a missing report blocks the release.
+  quality-gate:
+    name: Quality gate
+    needs: [check, api-tests, ui-tests]
+    if: ${{ !cancelled() && needs.check.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          path: evidence
+      - name: Join the coverage of both suites
+        continue-on-error: true      # without a coverage file the gate says "no report" and blocks
+        run: |
+          pip install --quiet coverage==7.18.0
+          mkdir -p gate-result
+          coverage combine --keep evidence/api-coverage evidence/ui-coverage
+          coverage json -o gate-result/coverage.json
+          coverage html -d gate-result/coverage-html
+      # Allure packs its report, so the scan reads the plain Allure results that are published next to it.
+      - name: Scan the published reports for raw personal data
+        id: scan
+        continue-on-error: true      # the gate reads the outcome and blocks
+        run: |
+          python test-data/make_customers.py
+          python test-data/mask_data.py scan evidence
+      - name: Judge
+        run: >
+          python ci/quality_gate.py
+          --suite "API=evidence/api-junit" --suite "UI=evidence/ui-junit"
+          --coverage gate-result/coverage.json
+          --check "No raw personal data=${{ steps.scan.outcome }}"
+          --out gate-result/gate.json
+      - name: Publish the verdict
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: gate-result
+          path: gate-result
+          retention-days: 30
+
+  # Stage 4. Only behind a green gate. When the gate blocks, GitHub shows this job as skipped.
+  deploy-sit:
+    name: Deploy to SIT
+    needs: quality-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the release image
+        run: docker build --target release -t "billpay:$GITHUB_SHA" .
+      - name: Make the passwords of SIT
+        run: bash ci/make-passwords.sh
+      - name: Start the release as SIT
+        run: >
+          docker run -d --name billpay-sit -p 8085:8085
+          -v "$PWD/test-data:/data:ro" -e BILLPAY_PASSWORD -e BILLPAY_TEST_KEY
+          "billpay:$GITHUB_SHA"
+      - name: Smoke check
+        run: python3 ci/smoke.py
+      - name: Show the log of SIT
+        if: ${{ !cancelled() }}
+        run: docker logs billpay-sit
+      - name: Pack the release image
+        run: docker save "billpay:$GITHUB_SHA" | gzip > billpay-release.tar.gz
+      - name: Publish the release image
+        uses: actions/upload-artifact@v7
+        with:
+          name: billpay-release      # the plain app: no coverage recorder and no test data inside
+          path: billpay-release.tar.gz
+          if-no-files-found: error
+          retention-days: 7      # a private repository on a free plan has 500 MB for artefacts
+      - name: Remove SIT
+        if: always()
+        run: docker rm -f billpay-sit

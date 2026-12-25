@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "POST /api/saved-billers",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "saved_biller_id",
+    "biller_id",
+    "biller_name",
+    "bill_account_no",
+    "nickname"
+  ],
+  "properties": {
+    "saved_biller_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "biller_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "biller_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bill_account_no": {
+      "type": "string",
+      "pattern": "^[A-Z]-\\d{6}$"
+    },
+    "nickname": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

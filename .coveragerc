@@ -1,0 +1,13 @@
+[run]
+include = */app/*.py
+branch = true
+parallel = true
+# docker compose stop sends SIGTERM. server.py turns it into a normal exit, which saves the recording.
+# This line covers the first second, before server.py has started to listen for the signal.
+sigterm = true
+
+[paths]
+# The same files under their repository path and their container path.
+source =
+    app
+    /app

@@ -1,0 +1,4 @@
+case,pay_day,next_run_date
+Day 31 becomes the last day of a short month,31,2026-11-30
+Friday moves back to Thursday,6,2026-11-05
+Saturday moves back to Thursday,7,2026-11-05

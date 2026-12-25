@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "rules": [
+    {
+      "rule": "API pass rate",
+      "value": 100.0,
+      "limit": 95,
+      "ok": true,
+      "detail": "69 of 69 passed, 0 failed, 0 skipped"
+    },
+    {
+      "rule": "UI pass rate",
+      "value": 100.0,
+      "limit": 95,
+      "ok": true,
+      "detail": "29 of 29 passed, 0 failed, 0 skipped"
+    },
+    {
+      "rule": "Code coverage",
+      "value": 92.99867899603699,
+      "limit": 70,
+      "ok": true,
+      "detail": "lines and branches of app/ that both suites ran together"
+    },
+    {
+      "rule": "No raw personal data",
+      "value": null,
+      "limit": null,
+      "ok": true,
+      "detail": "checked, nothing found"
+    }
+  ],
+  "pooled_pass_rate": 100.0,
+  "suites": {
+    "API": {
+      "tests": 69,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "UI": {
+      "tests": 29,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    }
+  }
+}

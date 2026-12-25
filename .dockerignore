@@ -1,0 +1,5 @@
+*
+!app
+!.coveragerc
+app/*.db*
+**/__pycache__
