@@ -11,6 +11,8 @@ I read the articles in the official text. Three numbers differ from the course s
 | Minimum data | **Article 11(3)**: only what the purpose needs. (The slides list it as Article 7) | 200 customers, not a full copy. The app never loads the national ID or the e-mail |
 | Not kept too long | **Articles 11(4) and 18**: destroy the data when it is no longer needed | The raw file is git-ignored. The masking key is never saved. The database is rebuilt at every start |
 | Protection | **Article 19**: organisational, administrative and technical measures, also during a transfer | Masking with a random key, tests of the tool itself, and a scan that fails if personal data is in the code or the reports |
+| Companies that work for me | **Article 8**: choose a processor that gives enough guarantees, and keep checking it. The responsibility stays with the bank | GitHub runs my pipeline, so with real data it would be a processor. A bank would need a contract and a check first, not only a setting in a file |
+| When data leaks | **Article 20**: tell the authority as soon as you know of a leak, and the person too when it can harm them | The scan is my alarm. It stops the pipeline when raw data is in the code or the reports. With real data I would report a hit in a published report, not quietly delete it |
 | Outside the Kingdom | **Article 29**: only for certain purposes, with enough protection there, and with the minimum data. (The slides list it as Article 19) | I cannot choose the country of GitHub's runners, so I treat them as abroad. No real customer data may reach them |
 
 Breaking these rules can cost up to SAR 5 million, and double for a repeat (**Article 36**).
