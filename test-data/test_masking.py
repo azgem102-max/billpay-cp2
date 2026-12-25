@@ -11,6 +11,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import unittest
 import zipfile
 
@@ -178,6 +179,13 @@ class Scan(unittest.TestCase):
         os.remove(os.path.join(self.target, "trace.zip"))
         self.put("index.html", b'<script>x="data:application/zip;base64,' + base64.b64encode(inner) + b'"</script>')
         self.assertEqual(1, self.scan()[0], "a zip inside an HTML report was missed")
+
+    def test_picture_written_as_text_is_read_quickly(self):
+        email = self.raw[2]["email"]
+        self.put("report.html", "A" * 600_000 + email + "A" * 600_000)      # also: an e-mail with letters stuck to both sides
+        start = time.monotonic()
+        self.assertEqual(1, self.scan()[0])
+        self.assertLess(time.monotonic() - start, 5)
 
     def test_utf16_log_is_read(self):
         self.put("log.txt", ("ID " + self.raw[0]["national_id"]).encode("utf-16"))

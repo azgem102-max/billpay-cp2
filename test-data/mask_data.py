@@ -159,7 +159,7 @@ SHOWN = ("before-after.md", "before-after.json")
 ZIP_IN_HTML = re.compile(r"data:application/zip;base64,([A-Za-z0-9+/=]+)")     # Playwright reports
 DIGIT_RUN = re.compile(r"(?<!\d)\d{10,24}(?!\d)")
 SEPARATED = re.compile(r"(?<=\d)[ \-](?=\d)")
-EMAIL = re.compile(r"[\w.+-]+(?:@|%40)[\w-]+(?:\.[\w-]+)+")
+AT = re.compile(r"@|%40")
 IBAN = re.compile(r"(?<![A-Za-z0-9])SA\d{2}(?:[ -]?\d{4}){5}(?![A-Za-z0-9])", re.I)
 MOBILE = re.compile(r"(?<![\w.+-])(?:(?:\+|00)?966[ -]?|0)5\d[ -]?\d{3}[ -]?\d{4}(?![\w-]|\.\d)")
 # 15 to 19 is left out: those ten digits are nearly always a time in seconds (years 2017 to 2033).
@@ -219,9 +219,10 @@ class Finder:
 
     def find(self, text):
         hits = {("full_name", v) for v, spelled in self.names if spelled in text}
-        for m in EMAIL.findall(text):
-            if m.lower().replace("%40", "@") in self.emails:
-                hits.add(("email", m.lower().replace("%40", "@")))
+        # Only the letters around each @ are read: a pattern for a whole address needs minutes for a picture written as text.
+        for m in AT.finditer(text):
+            near = f"{text[max(0, m.start() - 64):m.start()]}@{text[m.end():m.end() + 64]}".lower()
+            hits |= {("email", e) for e in self.emails if e in near}
         for t in (text, SEPARATED.sub("", text)):
             hits |= {self.numbers[m] for m in DIGIT_RUN.findall(t) if m in self.numbers}
         known = {v for _, v in hits}
