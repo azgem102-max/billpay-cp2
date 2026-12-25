@@ -4,6 +4,8 @@ By Azzam Alkanhal, for the course Automation and Quality Engineering Fundamental
 
 BillPay is a small banking app that I use as the system under test: accounts, transfers, bills and recurring payments. Around it I built what CP2 asks for: a UI suite, an API suite, a load test, masked test data, and a pipeline that stops a bad build. All customers are invented. The rules of the app are in [docs/contract.md](docs/contract.md), and every suite tests against that file.
 
+**Start here:** [reports/billpay-report.html](reports/billpay-report.html) shows the whole project on one interactive page. GitHub does not open HTML pages, so download it and open it in a browser.
+
 ## Where each requirement is
 
 | CP2 requirement | Proof |
@@ -12,21 +14,26 @@ BillPay is a small banking app that I use as the system under test: accounts, tr
 | API suite, data driven | [api-tests/src/test/java/com/billpay/api](api-tests/src/test/java/com/billpay/api), test data in [api-tests/src/test/resources](api-tests/src/test/resources) |
 | Both suites run on every commit | [.github/workflows/ci.yml](.github/workflows/ci.yml): push to main, every pull request, 02:00 Riyadh time, by hand |
 | Quality gate that stops the pipeline | [ci/quality_gate.py](ci/quality_gate.py), limits in [ci/gate.json](ci/gate.json), its own tests in [ci/test_quality_gate.py](ci/test_quality_gate.py) |
-| Evidence of a blocked run | TODO: link to the blocked run and its picture in `reports/` |
-| Evidence of the passing run after it | TODO: link to the passing run and its picture in `reports/` |
-| Load test of two endpoints or more, with p50, p90, p99, throughput and error rate | [load-tests/billpay-load.jmx](load-tests/billpay-load.jmx), targets set before the run in [load-tests/criteria.json](load-tests/criteria.json), how to run it in [load-tests/README.md](load-tests/README.md). TODO: link to the report in `reports/` |
+| Evidence of a blocked run | [Run 51786474131](https://github.com/azgem102-max/billpay-cp2/actions/runs/51786474131), log and pictures in [reports/gate](reports/gate/README.md) |
+| Evidence of the passing run after it | [Run 51787074259](https://github.com/azgem102-max/billpay-cp2/actions/runs/51787074259), log in [reports/gate](reports/gate/README.md) |
+| Load test of two endpoints or more, with p50, p90, p99, throughput and error rate | **Report: [reports/load/README.md](reports/load/README.md).** Plan: [load-tests/billpay-load.jmx](load-tests/billpay-load.jmx), targets set before the run in [load-tests/criteria.json](load-tests/criteria.json), how to run it in [load-tests/README.md](load-tests/README.md). |
 | Masked test data and the tool that masks it | [test-data/mask_data.py](test-data/mask_data.py), result in [test-data/customers.masked.csv](test-data/customers.masked.csv) |
 | Before and after of three personal fields or more | [test-data/before-after.md](test-data/before-after.md), five fields |
-| One page about the PDPL | TODO: link to the page |
+| One page about the PDPL | [docs/pdpl.md](docs/pdpl.md) |
 | Sample reports for the evaluator | [reports](reports) |
 
 One extra: coverage shows which lines ran, not whether a test would notice a wrong result. [ci/bug_hunt.py](ci/bug_hunt.py) plants 12 realistic bugs into a copy of the app, one at a time, and checks that the API suite catches each one. The bugs are in [ci/bugs.json](ci/bugs.json).
 
 ## Results
 
-Bug hunt on my computer: the API suite caught 12 of 12 planted bugs, see [ci/bug-hunt/results.md](ci/bug-hunt/results.md).
-
-TODO: number of API tests, number of UI tests, coverage and load test figures. To be copied from the real reports.
+| What | Result |
+|---|---|
+| UI suite | 29 tests, all pass |
+| API suite | 69 tests, all pass |
+| Code of the app that both suites ran | 92.9% of lines and branches |
+| Load test, 50 users for 5 minutes | 12,255 requests, p95 2 ms, 0% errors, 31.3 requests per second. Every limit is met |
+| Run without pauses, 192 users | 1,292 requests per second at best. Balances stay at 1 ms, transfers wait 535 ms for one lock |
+| Bug hunt | 12 of 12 planted bugs caught by the API suite, see [reports/bug-hunt](reports/bug-hunt/README.md) |
 
 ## Folders
 
@@ -38,8 +45,8 @@ TODO: number of API tests, number of UI tests, coverage and load test figures. T
 | `/load-tests` | JMeter plan, targets, the script that writes the report |
 | `/test-data` | Masked customers, seed data, the masking tool and its tests |
 | `/ci` | Quality gate, smoke check, bug hunt |
-| `/reports` | Sample reports, committed for the evaluator |
-| `/docs` | The contract of the app |
+| `/reports` | Sample reports from runs on GitHub Actions, and the page that shows the project |
+| `/docs` | The contract of the app, and the page about the PDPL |
 | `/.github/workflows` | `ci.yml` for every commit, `bug-hunt.yml` and `load-test.yml` once a week and by hand |
 
 ## Tool versions
@@ -83,7 +90,7 @@ Start the app in the terminal where the two variables are set, and run the tests
 | UI suite, Chrome on this computer | `mvn -f ui-tests/pom.xml test` |
 | Allure report of a suite | `mvn -f ui-tests/pom.xml allure:serve` |
 | Load test | see [load-tests/README.md](load-tests/README.md) |
-| Make the raw customers, mask them, check | `python test-data/make_customers.py`, then `python test-data/mask_data.py mask`, then `python test-data/mask_data.py scan .` |
+| Make the raw customers, mask them, check | `python test-data/make_customers.py`, then `python test-data/mask_data.py mask`, then `python test-data/mask_data.py scan . --shows-comparison billpay-report.html` |
 | Tests of the masking and of the gate | `python -m unittest discover -s test-data` and `python -m unittest discover -s ci` |
 | Bug hunt | `python ci/bug_hunt.py` |
 
