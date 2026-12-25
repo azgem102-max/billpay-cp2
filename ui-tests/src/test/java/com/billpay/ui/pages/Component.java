@@ -30,11 +30,6 @@ abstract class Component {
         return By.cssSelector("[data-testid='" + id + "']");
     }
 
-    /** One item of a list, for example the saved biller with data-id 4. */
-    protected static By testId(String id, String attribute, Object value) {
-        return By.cssSelector("[data-testid='" + id + "'][" + attribute + "='" + value + "']");
-    }
-
     protected WebElement visible(By locator) {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
@@ -45,6 +40,11 @@ abstract class Component {
 
     protected void click(By locator) {
         wait.until(ExpectedConditions.elementToBeClickable(locator)).click();
+    }
+
+    /** For a button that every item of a list has, for example Pay on one saved biller. */
+    protected void clickIn(WebElement item, By locator) {
+        wait.until(ExpectedConditions.elementToBeClickable(item.findElement(locator))).click();
     }
 
     protected void type(By locator, String text) {

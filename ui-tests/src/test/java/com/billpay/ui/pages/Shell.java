@@ -4,7 +4,7 @@ import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
-/** The navigation bar, the customer's name and the short messages. */
+/** The navigation bar and the customer's name. */
 public final class Shell extends Component {
 
     private static final By USER = testId("user-name");

@@ -1,9 +1,11 @@
 package com.billpay.ui.tests;
 
 import com.billpay.ui.data.Customers;
+import com.billpay.ui.pages.BillsPage;
 import com.billpay.ui.pages.HomePage;
 import com.billpay.ui.pages.LoginPage;
 import com.billpay.ui.pages.ReceiptPage;
+import com.billpay.ui.pages.RecurringPage;
 import com.billpay.ui.pages.ReviewPage;
 import com.billpay.ui.pages.TransferPage;
 import com.billpay.ui.utils.DriverFactory.Device;
@@ -47,8 +49,10 @@ public class PhoneTests extends BaseTest {
         assertTrue(receipt.fitsTheWidth(), "Receipt fits the width");
         assertEquals(receipt.balanceAfter(), sar("9925.00"), "Balance on the receipt");
 
-        assertTrue(receipt.shell().bills().fitsTheWidth(), "Bills fits the width");
-        assertTrue(receipt.shell().recurring().fitsTheWidth(), "Recurring fits the width");
-        assertEquals(form.shell().home().accounts().get(1001), sar("9925.00"), "New balance on Home");
+        BillsPage bills = receipt.shell().bills();
+        assertTrue(bills.fitsTheWidth(), "Bills fits the width");
+        RecurringPage recurring = bills.shell().recurring();
+        assertTrue(recurring.fitsTheWidth(), "Recurring fits the width");
+        assertEquals(recurring.shell().home().accounts().get(1001), sar("9925.00"), "New balance on Home");
     }
 }
