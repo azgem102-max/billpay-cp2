@@ -27,7 +27,7 @@ BillPay is a small banking app that I use as the system under test: accounts, tr
 | Which test watches which rule, and what is not tested | [docs/test-map.md](docs/test-map.md) |
 | Sample reports for the evaluator | [reports](reports) |
 
-One extra: coverage shows which lines ran, not whether a test would notice a wrong result. [ci/bug_hunt.py](ci/bug_hunt.py) plants 25 realistic bugs into a copy of the app, one at a time, checks that the API suite catches each one, and asks the gate whether it would block the release. They came in two rounds: my first suite of 69 tests caught the first 12, and I wrote the missing tests for the other 13. The bugs are in [ci/bugs.json](ci/bugs.json).
+One extra: coverage shows which lines ran, not whether a test would notice a wrong result. [ci/bug_hunt.py](ci/bug_hunt.py) plants 26 realistic bugs into a copy of the app, one at a time, checks that the API suite catches each one, and asks the gate whether it would block the release. They came in two rounds: my first suite of 69 tests caught the first 12, and I wrote the missing tests for the other 14. The bugs are in [ci/bugs.json](ci/bugs.json).
 
 ## Results
 

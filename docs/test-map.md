@@ -1,6 +1,6 @@
 # What is tested, and what is not
 
-One row for each rule of the bank: what can go wrong, which tests watch it, and which planted bug proved that they do. The bugs B01 to B25 are explained in the [bug hunt](../reports/bug-hunt/README.md).
+One row for each rule of the bank: what can go wrong, which tests watch it, and which planted bug proved that they do. The bugs B01 to B26 are explained in the [bug hunt](../reports/bug-hunt/README.md).
 
 | Rule | What can go wrong | API tests | UI tests | Planted bug |
 |---|---|---|---|---|
@@ -8,7 +8,7 @@ One row for each rule of the bank: what can go wrong, which tests watch it, and 
 | Only the owner pays from an account, and only for their own billers | A stranger pays with my money, or a deleted biller still gets paid | `TransfersTest`, `BillPaymentsTest`, `RecurringPaymentsTest` | none | B13, B14, B22, B23 |
 | A suspended account stands still | It pays bills, or money goes in and nobody can use it | `TransfersTest`, `BillPaymentsTest`, `RecurringPaymentsTest` | none | B16, B17 |
 | A session ends with sign out | The next person at the computer is still inside | `LoginTest` | `signOutAndBackShowsNoBalance`, `deadSessionReturnsToSignIn` | B07 |
-| Three wrong passwords lock the sign in | Somebody guesses until it fits | `LoginTest` | `threeWrongPasswordsLockTheSignIn` | B09 |
+| Three wrong passwords lock the sign in of this customer | Somebody guesses until it fits, or locks everybody out | `LoginTest` | `threeWrongPasswordsLockTheSignIn` | B09, B26 |
 | Money is exact to the halala, on both sides | A halala gets lost, or money leaves and never arrives | `TransfersTest`, `BillPaymentsTest` | `transferShowsReceiptBalanceAndRow`, `beneficiarySeesTheMoney` | B02, B08 |
 | No account goes below zero | Ten transfers at once spend the same money | `TransfersTest`, `ParallelTransfersTest` | row "one riyal short", `billLargerThanTheBalanceIsRefused` | B01 |
 | 20,000 SAR in one payment, 50,000 SAR in one day | The limit is one step too early or too late, or it forgets bills and monthly payments | `TransferLimitsTest`, `ParallelTransfersTest`, `BillPaymentsTest`, `RecurringPaymentsTest` | row "over the limit of one transfer" | B05, B15, B21 |

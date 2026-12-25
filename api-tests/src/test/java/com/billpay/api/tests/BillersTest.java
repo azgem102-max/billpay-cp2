@@ -32,10 +32,13 @@ public class BillersTest extends BaseTest {
                 .body("biller_name", equalTo("Water Co."))
                 .body("bill_account_no", equalTo("W-123456"));
         int id = saved.path("saved_biller_id");
-
         api.savedBillers().then().statusCode(200).body("saved_biller_id", contains(id));
+        int other = saveElectricityBill(api);
+
         api.deleteSavedBiller(id).then().statusCode(204);
-        api.savedBillers().then().statusCode(200).body("", empty());
+        api.savedBillers().then().statusCode(200).body("saved_biller_id", contains(other));
+        assertRefused(api.deleteSavedBiller(id), 404, "NOT_FOUND");
+        api.saveBiller(Bodies.biller(2, "W-123456")).then().statusCode(201);   // and it can come back
     }
 
     @Test(dataProvider = Cases.FROM_CSV, dataProviderClass = Cases.class, description = "Bad biller")
@@ -67,6 +70,9 @@ public class BillersTest extends BaseTest {
         BillPay api = BillPay.signIn(customer);
         int biller = saveElectricityBill(api);
         int schedule = api.schedule(Bodies.recurring(customer, biller, "50", 10)).path("schedule_id");
+        Customer neighbour = Customers.fresh();
+        BillPay next = BillPay.signIn(neighbour);
+        next.schedule(Bodies.recurring(neighbour, saveElectricityBill(next), "50", 10)).then().statusCode(201);
 
         assertRefused(api.deleteSavedBiller(biller), 409, "IN_USE");
         api.cancelSchedule(schedule).then().statusCode(204);

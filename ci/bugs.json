@@ -204,5 +204,13 @@
     "file": "app/rules.py",
     "find": "(year + 1, 1) if month == 12 else (year, month + 1)",
     "replace": "(year + 1, 1) if month >= 11 else (year, month + 1)"
+  },
+  {
+    "id": "B26",
+    "name": "One lock for everybody",
+    "story": "Three wrong passwords for one customer lock every customer out of the bank.",
+    "file": "app/routes.py",
+    "find": "SET failed_logins = ? WHERE customer_id = ?",
+    "replace": "SET failed_logins = ? WHERE customer_id > -?"
   }
 ]

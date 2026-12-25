@@ -36,12 +36,14 @@ public class LoginTest extends BaseTest {
         assertRefused(answer, row.number("status"), row.get("code"));
     }
 
-    @Test(description = "Three wrong passwords lock the login, even for the right password")
+    @Test(description = "Three wrong passwords lock this login, even for the right password, and no other login")
     public void threeWrongPasswordsLock() {
         Customer customer = Customers.number(Customers.TO_BE_LOCKED);
         for (int attempt = 1; attempt <= 3; attempt++) {
             assertRefused(logIn(customer, "wrong"), 401, "INVALID_CREDENTIALS");
         }
+        assertRefused(logIn(customer, Config.password()), 423, "LOCKED");
+        logIn(Customers.fresh(), Config.password()).then().statusCode(200);
         assertRefused(logIn(customer, Config.password()), 423, "LOCKED");
     }
 
