@@ -1,0 +1,99 @@
+[
+  {
+    "id": "B01",
+    "name": "Exact balance refused",
+    "story": "A customer with exactly 300 SAR cannot send 300 SAR, because `<` became `<=`.",
+    "file": "app/bank.py",
+    "find": "if account[\"balance_halalas\"] < halalas:",
+    "replace": "if account[\"balance_halalas\"] <= halalas:"
+  },
+  {
+    "id": "B02",
+    "name": "A halala gets lost",
+    "story": "The amount goes through a float, so 0.29 SAR becomes 28 halalas and 19.99 SAR becomes 1998.",
+    "file": "app/rules.py",
+    "find": "return int(rounded * 100)",
+    "replace": "return int(float(rounded) * 100)"
+  },
+  {
+    "id": "B03",
+    "name": "Anyone can read a balance",
+    "story": "The balance route no longer asks whose account it is, so a customer can read the balance of a stranger.",
+    "file": "app/routes.py",
+    "find": "account = bank.own_account(req.con, req.customer_id, int(req.path_value))",
+    "replace": "account = req.con.execute(\"SELECT * FROM accounts WHERE account_id = ?\", (int(req.path_value),)).fetchone()",
+    "after": "def balance(req: Request)"
+  },
+  {
+    "id": "B04",
+    "name": "A double click pays twice",
+    "story": "The Idempotency-Key is ignored, so the same transfer sent again moves the money again.",
+    "file": "app/routes.py",
+    "find": "key = req.headers.get(\"Idempotency-Key\")",
+    "replace": "key = None"
+  },
+  {
+    "id": "B05",
+    "name": "Daily limit one step too early",
+    "story": "A customer cannot send exactly 50,000 SAR in a day, because `>` became `>=`.",
+    "file": "app/bank.py",
+    "find": "if sent_today + halalas > rules.DAILY_LIMIT:",
+    "replace": "if sent_today + halalas >= rules.DAILY_LIMIT:"
+  },
+  {
+    "id": "B06",
+    "name": "Day 31 skips short months",
+    "story": "A bill planned for day 31 is not paid in months with 30 days, instead of on their last day.",
+    "file": "app/rules.py",
+    "find": "while (day := due_date(year, month, pay_day)) < start:",
+    "replace": "while pay_day > calendar.monthrange(year, month)[1] or (day := due_date(year, month, pay_day)) < start:"
+  },
+  {
+    "id": "B07",
+    "name": "Signed out, but still inside",
+    "story": "Logout removes the wrong text from the list of tokens, so an old token still opens the account.",
+    "file": "app/routes.py",
+    "find": "auth.tokens.remove(req.token)",
+    "replace": "auth.tokens.remove(req.headers.get(\"Authorization\", \"\"))"
+  },
+  {
+    "id": "B08",
+    "name": "Money leaves and never arrives",
+    "story": "Only the side of the sender is written, so the money of every transfer disappears.",
+    "file": "app/bank.py",
+    "find": "post(con, receiver, \"transfer_in\", order.halalas, f\"Transfer from {rules.mask_name(sender_name)}\", reference)",
+    "replace": "_ = sender_name"
+  },
+  {
+    "id": "B09",
+    "name": "A locked user can sign in",
+    "story": "After 3 wrong passwords the right one still works, so a thief can go on guessing until it fits.",
+    "file": "app/routes.py",
+    "find": "if customer and customer[\"failed_logins\"] >= auth.WRONG_PASSWORDS_ALLOWED:",
+    "replace": "if customer and customer[\"failed_logins\"] >= auth.WRONG_PASSWORDS_ALLOWED and not hmac.compare_digest(password_hash, customer[\"password_hash\"]):"
+  },
+  {
+    "id": "B10",
+    "name": "The wrong weekend",
+    "story": "The app thinks the weekend is Saturday and Sunday, so bills are paid on a Friday, when Saudi banks are closed.",
+    "file": "app/rules.py",
+    "find": "WEEKEND = (4, 5)",
+    "replace": "WEEKEND = (5, 6)"
+  },
+  {
+    "id": "B11",
+    "name": "No second try",
+    "story": "A recurring payment that failed for lack of money is never tried again on the next business day.",
+    "file": "app/bank.py",
+    "find": "retry = None if paid else rules.next_business_day(today).isoformat()",
+    "replace": "retry = None"
+  },
+  {
+    "id": "B12",
+    "name": "Full name on the receipt",
+    "story": "The sender sees the full name of the receiver instead of the masked one, which is personal data.",
+    "file": "app/bank.py",
+    "find": "\"to_iban\": row[\"iban\"], \"to_name\": rules.mask_name(row[\"full_name\"]),",
+    "replace": "\"to_iban\": row[\"iban\"], \"to_name\": row[\"full_name\"],"
+  }
+]
