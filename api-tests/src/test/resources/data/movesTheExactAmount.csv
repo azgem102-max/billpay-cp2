@@ -2,4 +2,4 @@ case,amount,note,sender_has,receiver_has
 Smallest amount,0.01,Test,99999.99,100000.01
 Amount that a float would lose,0.29,Test,99999.71,100000.29
 Halalas and an Arabic note,1234.56,إيجار نوفمبر,98765.44,101234.56
-Largest amount in one transfer,20000,Car,80000.00,120000.00
+Largest amount and longest note,20000,Second half of the price for the used car as we agreed at the showroom on Thursday evening. The papers are signed and ready to be collected.,80000.00,120000.00

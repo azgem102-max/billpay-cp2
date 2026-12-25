@@ -21,7 +21,7 @@ public class BillPaymentsTest extends BaseTest {
     public void billAgreesWithTheLedger() {
         Customer customer = Customers.fresh();
         BillPay api = BillPay.signIn(customer);
-        api.saveBiller(Bodies.biller(2, "W-123456")).then().statusCode(201);   // a second one, so the bank has to choose
+        int water = api.saveBiller(Bodies.biller(2, "W-123456")).path("saved_biller_id");
         int electricity = saveElectricityBill(api);
 
         Response before = TestDesk.ledger();
@@ -34,6 +34,7 @@ public class BillPaymentsTest extends BaseTest {
         assertEquals(change(before, after, "paid_to_billers"), new BigDecimal("245.75"), "paid to billers");
         assertEquals(change(before, after, "total_balance"), new BigDecimal("-245.75"), "total of all accounts");
         assertEquals(after.<Integer>path("bill_payments"), before.<Integer>path("bill_payments") + 1, "bill payments");
+        api.payBill(Bodies.bill(customer, water, "10")).then().statusCode(201).body("biller_name", equalTo("Water Co."));
     }
 
     @Test(description = "A bill over the balance is refused and nothing is paid")
