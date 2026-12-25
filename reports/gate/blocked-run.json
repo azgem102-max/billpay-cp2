@@ -1,0 +1,57 @@
+{
+  "passed": false,
+  "rules": [
+    {
+      "rule": "API pass rate",
+      "value": 100.0,
+      "limit": 95,
+      "ok": true,
+      "detail": "69 of 69 passed, 0 failed, 0 skipped"
+    },
+    {
+      "rule": "UI pass rate",
+      "value": 93.10344827586206,
+      "limit": 95,
+      "ok": false,
+      "detail": "27 of 29 passed, 2 failed, 0 skipped"
+    },
+    {
+      "rule": "Code coverage",
+      "value": 92.99867899603699,
+      "limit": 70,
+      "ok": true,
+      "detail": "lines and branches of app/ that both suites ran together"
+    },
+    {
+      "rule": "No raw personal data",
+      "value": null,
+      "limit": null,
+      "ok": true,
+      "detail": "checked, nothing found"
+    }
+  ],
+  "pooled_pass_rate": 97.95918367346938,
+  "suites": {
+    "API": {
+      "tests": 69,
+      "failed": 0,
+      "skipped": 0,
+      "failures": []
+    },
+    "UI": {
+      "tests": 29,
+      "failed": 2,
+      "skipped": 0,
+      "failures": [
+        {
+          "test": "SignInTests.signInShowsTheRightBalance",
+          "message": "Deliberate gate test"
+        },
+        {
+          "test": "TransferTests.transferShowsReceiptBalanceAndRow",
+          "message": "Deliberate gate test"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+QUALITY GATE BLOCKED
+
+  ok    API pass rate               100.0%   needs at least 95%   69 of 69 passed, 0 failed, 0 skipped
+  FAIL  UI pass rate                 93.1%   needs at least 95%   27 of 29 passed, 2 failed, 0 skipped
+  ok    Code coverage                92.9%   needs at least 70%   lines and branches of app/ that both suites ran together
+  ok    No raw personal data         clean   needs clean          checked, nothing found
+
+  All tests in one percentage: 97.9% (for information, not a rule)
+
+  UI: SignInTests.signInShowsTheRightBalance
+      Deliberate gate test
+
+  UI: TransferTests.transferShowsReceiptBalanceAndRow
+      Deliberate gate test
+##[error]UI pass rate: 93.1%, needs at least 95% (27 of 29 passed, 2 failed, 0 skipped)
+##[error]Process completed with exit code 1.
