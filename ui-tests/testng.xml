@@ -1,0 +1,12 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="BillPay 2.0 UI suite" verbose="1" parallel="none">
+    <test name="BillPay 2.0 UI suite">
+        <classes>
+            <class name="com.billpay.ui.tests.SignInTests"/>
+            <class name="com.billpay.ui.tests.TransferTests"/>
+            <class name="com.billpay.ui.tests.BillsTests"/>
+            <class name="com.billpay.ui.tests.RecurringTests"/>
+            <class name="com.billpay.ui.tests.PhoneTests"/>
+        </classes>
+    </test>
+</suite>

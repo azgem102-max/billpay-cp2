@@ -1,0 +1,6 @@
+# The business date is Sunday 2026-11-01. Friday and Saturday move to the business day before.
+case,pay_day,next_date
+normal day,15,2026-11-15
+November has no day 31,31,2026-11-30
+Friday moves to Thursday,6,2026-11-05
+Saturday moves to Thursday,7,2026-11-05

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Locator / page did not load (UI changed?)",
+    "matchedStatuses": ["broken", "failed"],
+    "traceRegex": ".*(TimeoutException|NoSuchElementException|StaleElementReferenceException).*"
+  },
+  {
+    "name": "Business rule mismatch (assertion)",
+    "matchedStatuses": ["failed"],
+    "traceRegex": ".*AssertionError.*"
+  },
+  {
+    "name": "Test infrastructure / driver problem",
+    "matchedStatuses": ["broken"],
+    "traceRegex": ".*(SessionNotCreatedException|WebDriverException).*"
+  }
+]

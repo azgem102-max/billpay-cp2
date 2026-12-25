@@ -1,0 +1,9 @@
+# place = the only place where the page may show a message: next to the field that error.field names, else form-error
+case,customer,to,amount,place
+unknown IBAN,1,SA0000000000000000000099,100.00,error-to_iban
+IBAN too short,1,SA123,100.00,error-to_iban
+amount zero,1,customer002,0,error-amount
+three decimals,1,customer002,10.555,error-amount
+one riyal short,3,customer001,300.00,error-amount
+over the limit of one transfer,8,customer001,20000.01,error-amount
+suspended account,6,customer001,100.00,form-error
