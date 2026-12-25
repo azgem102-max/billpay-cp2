@@ -1,7 +1,8 @@
 name: Bug hunt
 
 # Coverage shows which lines ran. This shows whether the tests notice a broken bank: 12 bugs are planted
-# into a copy of the app, one at a time, and every one of them must turn at least one API test red.
+# into a copy of the app, one at a time. Every one of them must turn at least one API test red, and the
+# quality gate must block the release because of it.
 # It takes several minutes, so it runs weekly and by hand, not on every commit.
 on:
   schedule:
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   bug-hunt:
-    name: Plant 12 bugs, catch 12
+    name: Plant 12 bugs, block 12
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
