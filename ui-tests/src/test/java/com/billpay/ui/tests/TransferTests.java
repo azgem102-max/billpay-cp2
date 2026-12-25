@@ -44,7 +44,6 @@ public class TransferTests extends BaseTest {
         Evidence.shot("Home after the transfer");
         assertEquals(home.accounts().get(1001), sar("9749.25"), "New balance on Home");
         assertEquals(home.transactions(), List.of(sar("-250.75")), "New row on Home");
-        org.testng.Assert.fail("Deliberate gate test");
     }
 
     @Severity(SeverityLevel.NORMAL)
