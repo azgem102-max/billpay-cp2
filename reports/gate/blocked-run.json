@@ -10,14 +10,30 @@
     },
     {
       "rule": "UI pass rate",
-      "value": 93.10344827586206,
+      "value": 96.55172413793103,
       "limit": 95,
+      "ok": true,
+      "detail": "28 of 29 passed, 1 failed, 0 skipped"
+    },
+    {
+      "rule": "API critical tests",
+      "value": 51,
+      "limit": 51,
+      "kind": "all",
+      "ok": true,
+      "detail": "sign in and money, one failure is enough to block"
+    },
+    {
+      "rule": "UI critical tests",
+      "value": 16,
+      "limit": 17,
+      "kind": "all",
       "ok": false,
-      "detail": "27 of 29 passed, 2 failed, 0 skipped"
+      "detail": "TransferTests: 10 of 11"
     },
     {
       "rule": "Code coverage",
-      "value": 92.99867899603699,
+      "value": 93.13077939233818,
       "limit": 70,
       "ok": true,
       "detail": "lines and branches of app/ that both suites ran together"
@@ -30,28 +46,113 @@
       "detail": "checked, nothing found"
     }
   ],
-  "pooled_pass_rate": 97.95918367346938,
+  "pooled_pass_rate": 98.9795918367347,
   "suites": {
     "API": {
       "tests": 69,
       "failed": 0,
       "skipped": 0,
-      "failures": []
+      "failures": [],
+      "classes": {
+        "AccessTest": {
+          "tests": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "AccountsTest": {
+          "tests": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        "BillPaymentsTest": {
+          "tests": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "BillersTest": {
+          "tests": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "HttpRulesTest": {
+          "tests": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "IdempotencyTest": {
+          "tests": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "LoginTest": {
+          "tests": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "ParallelTransfersTest": {
+          "tests": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "RecurringPaymentsTest": {
+          "tests": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "RecurringRunTest": {
+          "tests": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "TransferLimitsTest": {
+          "tests": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "TransfersTest": {
+          "tests": 19,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
     },
     "UI": {
       "tests": 29,
-      "failed": 2,
+      "failed": 1,
       "skipped": 0,
       "failures": [
         {
-          "test": "SignInTests.signInShowsTheRightBalance",
-          "message": "Deliberate gate test"
-        },
-        {
-          "test": "TransferTests.transferShowsReceiptBalanceAndRow",
-          "message": "Deliberate gate test"
+          "test": "TransferTests.mistakeIsShownAtTheRightPlace",
+          "message": "What the customer reads expected [The amount can have at most 2 decimals.] but found [Enter an amount above zero, like 250.00.]"
         }
-      ]
+      ],
+      "classes": {
+        "BillsTests": {
+          "tests": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "PhoneTests": {
+          "tests": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "RecurringTests": {
+          "tests": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "SignInTests": {
+          "tests": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        "TransferTests": {
+          "tests": 11,
+          "failed": 1,
+          "skipped": 0
+        }
+      }
     }
   }
 }

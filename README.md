@@ -14,15 +14,16 @@ BillPay is a small banking app that I use as the system under test: accounts, tr
 | API suite, data driven (23 of the 69 cases come from 7 CSV files) | [api-tests/src/test/java/com/billpay/api](api-tests/src/test/java/com/billpay/api), test data in [api-tests/src/test/resources](api-tests/src/test/resources) |
 | Both suites run on every commit | [.github/workflows/ci.yml](.github/workflows/ci.yml): push to main, every pull request, 02:00 Riyadh time, by hand |
 | Quality gate that stops the pipeline | [ci/quality_gate.py](ci/quality_gate.py), limits in [ci/gate.json](ci/gate.json), its own tests in [ci/test_quality_gate.py](ci/test_quality_gate.py) |
-| Evidence of a blocked run | [Run 51786474131](https://github.com/azgem102-max/billpay-cp2/actions/runs/51786474131), the full log of the gate in [reports/gate](reports/gate/README.md) |
-| Evidence of the passing run after it | [Run 51787074259](https://github.com/azgem102-max/billpay-cp2/actions/runs/51787074259), log in [reports/gate](reports/gate/README.md) |
+| Evidence of a blocked run | [Run 51812603993](https://github.com/azgem102-max/billpay-cp2/actions/runs/51812603993): one test found a real bug, and the gate stopped the release. The full log and a picture are in [reports/gate](reports/gate/README.md) |
+| Evidence of the passing run after it | [Run 51813608372](https://github.com/azgem102-max/billpay-cp2/actions/runs/51813608372) with the bug fixed, log in [reports/gate](reports/gate/README.md) |
 | Load test of two endpoints or more, with p50, p90, p99, throughput and error rate | **Report: [reports/load/README.md](reports/load/README.md).** Plan: [load-tests/billpay-load.jmx](load-tests/billpay-load.jmx), targets set before the run in [load-tests/criteria.json](load-tests/criteria.json), how to run it in [load-tests/README.md](load-tests/README.md). |
 | Masked test data and the tool that masks it | [test-data/mask_data.py](test-data/mask_data.py), result in [test-data/customers.masked.csv](test-data/customers.masked.csv) |
 | Before and after of three personal fields or more | [test-data/before-after.md](test-data/before-after.md), five fields |
 | One page about the PDPL | [docs/pdpl.md](docs/pdpl.md) |
+| Which test watches which rule, and what is not tested | [docs/test-map.md](docs/test-map.md) |
 | Sample reports for the evaluator | [reports](reports) |
 
-One extra: coverage shows which lines ran, not whether a test would notice a wrong result. [ci/bug_hunt.py](ci/bug_hunt.py) plants 12 realistic bugs into a copy of the app, one at a time, and checks that the API suite catches each one. The bugs are in [ci/bugs.json](ci/bugs.json).
+One extra: coverage shows which lines ran, not whether a test would notice a wrong result. [ci/bug_hunt.py](ci/bug_hunt.py) plants 12 realistic bugs into a copy of the app, one at a time, checks that the API suite catches each one, and asks the gate whether it would block the release. The bugs are in [ci/bugs.json](ci/bugs.json).
 
 ## Results
 
@@ -33,7 +34,7 @@ One extra: coverage shows which lines ran, not whether a test would notice a wro
 | Code of the app that both suites ran | 92.9% of lines and branches |
 | Load test, up to 50 users, 6.5 minutes | 12,255 requests, p95 2 ms, 0% errors, 31.3 requests per second. Every limit is met |
 | Run without pauses, 192 users | 1,292 requests per second at best. Balances stay at 1 ms, transfers wait 535 ms for one lock |
-| Bug hunt | 12 of 12 planted bugs caught by the API suite, see [reports/bug-hunt](reports/bug-hunt/README.md) |
+| Bug hunt | 12 of 12 planted bugs caught by the API suite and blocked by the gate. The pass rate alone would block 3. See [reports/bug-hunt](reports/bug-hunt/README.md) |
 
 ## Folders
 
@@ -46,7 +47,7 @@ One extra: coverage shows which lines ran, not whether a test would notice a wro
 | `/test-data` | Masked customers, seed data, the masking tool and its tests |
 | `/ci` | Quality gate, smoke check, bug hunt |
 | `/reports` | Sample reports from runs on GitHub Actions, and the page that shows the project |
-| `/docs` | The contract of the app, and the page about the PDPL |
+| `/docs` | The contract of the app, the test map, and the page about the PDPL |
 | `/.github/workflows` | `ci.yml` for every commit, `bug-hunt.yml` and `load-test.yml` once a week and by hand |
 
 ## Tool versions
@@ -135,4 +136,4 @@ python ci/quality_gate.py --suite API=nothing --suite UI=nothing --coverage noth
 
 ## Branches and commits
 
-I work on `feature/cp2-implementation` and open a pull request to `main`. The pipeline runs on the pull request, and I merge only when the gate is green. That is my own rule: GitHub enforces it only for public repositories and paid plans, and this one is private and free. Commit messages follow Conventional Commits, for example `feat:`, `test:`, `ci:`, `docs:`, one logical change per commit.
+I work on `feature/cp2-implementation` and open a pull request to `main`. The pipeline runs on the pull request, and I merge only when the gate is green. That is my own rule: GitHub enforces it only for public repositories and paid plans, and this one is private and free. Commit messages follow Conventional Commits, for example `feat:`, `test:`, `ci:`, `docs:`. The first version went in as one block of commits, one for each part of the project. Since then every commit is one change.
