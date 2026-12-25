@@ -1,0 +1,123 @@
+{
+  "note": "The 'before' values are invented by make_customers.py. They belong to nobody.",
+  "customers_masked": 200,
+  "fields": [
+    {
+      "field": "full_name",
+      "technique": "Replaced with a neutral name and a keyed number",
+      "kept_for_tests": "A readable name that is different for every customer"
+    },
+    {
+      "field": "national_id",
+      "technique": "Replaced with keyed digits, check digit broken",
+      "kept_for_tests": "10 digits, first digit kept (1 citizen, 2 resident)"
+    },
+    {
+      "field": "mobile",
+      "technique": "Replaced: 4 digits hidden, 4 keyed digits",
+      "kept_for_tests": "10 characters starting with 05; cannot receive an SMS"
+    },
+    {
+      "field": "email",
+      "technique": "Replaced with a keyed address",
+      "kept_for_tests": "A valid address on a domain that never delivers"
+    },
+    {
+      "field": "iban",
+      "technique": "Replaced with keyed digits, check digits 00",
+      "kept_for_tests": "SA and 24 characters; never valid, so no real transfer"
+    }
+  ],
+  "customers": [
+    {
+      "customer_id": 1,
+      "values": [
+        {
+          "field": "full_name",
+          "before": "Fahad Turki Alqahtani",
+          "after": "Customer 0518"
+        },
+        {
+          "field": "national_id",
+          "before": "1955765514",
+          "after": "1548938930"
+        },
+        {
+          "field": "mobile",
+          "before": "0522088025",
+          "after": "05XXXX4563"
+        },
+        {
+          "field": "email",
+          "before": "fahad.alqahtani1@example.com",
+          "after": "user871416@example.com"
+        },
+        {
+          "field": "iban",
+          "before": "SA8299206595541950329943",
+          "after": "SA0063888577263870382826"
+        }
+      ]
+    },
+    {
+      "customer_id": 2,
+      "values": [
+        {
+          "field": "full_name",
+          "before": "Saad Fahad Aldosari",
+          "after": "Customer 3154"
+        },
+        {
+          "field": "national_id",
+          "before": "1989525645",
+          "after": "1244878959"
+        },
+        {
+          "field": "mobile",
+          "before": "0526690561",
+          "after": "05XXXX1200"
+        },
+        {
+          "field": "email",
+          "before": "saad.aldosari2@example.com",
+          "after": "user025302@example.com"
+        },
+        {
+          "field": "iban",
+          "before": "SA1499272457397280645203",
+          "after": "SA0047929368461386110850"
+        }
+      ]
+    },
+    {
+      "customer_id": 5,
+      "values": [
+        {
+          "field": "full_name",
+          "before": "عبدالله فيصل العنزي",
+          "after": "Customer 8431"
+        },
+        {
+          "field": "national_id",
+          "before": "2969689740",
+          "after": "2551779616"
+        },
+        {
+          "field": "mobile",
+          "before": "0529392521",
+          "after": "05XXXX5749"
+        },
+        {
+          "field": "email",
+          "before": "abdullah.alanazi5@example.com",
+          "after": "user448639@example.com"
+        },
+        {
+          "field": "iban",
+          "before": "SA1299169839142480971701",
+          "after": "SA0095149188960058822052"
+        }
+      ]
+    }
+  ]
+}
