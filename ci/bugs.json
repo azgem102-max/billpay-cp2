@@ -95,5 +95,106 @@
     "file": "app/bank.py",
     "find": "\"to_iban\": row[\"iban\"], \"to_name\": rules.mask_name(row[\"full_name\"]),",
     "replace": "\"to_iban\": row[\"iban\"], \"to_name\": row[\"full_name\"],"
+  },
+  {
+    "id": "B13",
+    "name": "A stranger pays my bill",
+    "story": "A customer can pay their own bill from the account of a stranger.",
+    "file": "app/bank.py",
+    "find": "account = own_account(con, customer_id, account_id)",
+    "replace": "account = con.execute(\"SELECT * FROM accounts WHERE account_id = ?\", (account_id,)).fetchone()",
+    "after": "def pay_bill("
+  },
+  {
+    "id": "B14",
+    "name": "A stranger pays every month",
+    "story": "A customer can plan a monthly payment from the account of a stranger.",
+    "file": "app/bank.py",
+    "find": "account = own_account(con, customer_id, account_id)",
+    "replace": "account = con.execute(\"SELECT * FROM accounts WHERE account_id = ?\", (account_id,)).fetchone()",
+    "after": "def create_recurring("
+  },
+  {
+    "id": "B15",
+    "name": "Bills without a limit",
+    "story": "The limits of 20,000 SAR at once and 50,000 SAR in a day no longer count for bills.",
+    "file": "app/bank.py",
+    "find": "check_limits(con, account, halalas)",
+    "replace": "pass",
+    "after": "def pay_bill("
+  },
+  {
+    "id": "B16",
+    "name": "A suspended account pays",
+    "story": "A suspended account cannot send money any more, but it can still pay bills.",
+    "file": "app/bank.py",
+    "find": "check_active(account)",
+    "replace": "pass",
+    "after": "def pay_bill("
+  },
+  {
+    "id": "B17",
+    "name": "Money into a suspended account",
+    "story": "A customer can send money to a suspended account, where nobody can use it.",
+    "file": "app/bank.py",
+    "find": "check_active(receiver, \"to_iban\")",
+    "replace": "pass"
+  },
+  {
+    "id": "B18",
+    "name": "Full name in the statement",
+    "story": "The receiver reads the full name of the sender in the statement, which is personal data.",
+    "file": "app/bank.py",
+    "find": "f\"Transfer from {rules.mask_name(sender_name)}\"",
+    "replace": "f\"Transfer from {sender_name}\""
+  },
+  {
+    "id": "B19",
+    "name": "One key for the whole bank",
+    "story": "The Idempotency-Key no longer belongs to one customer, so the key of a stranger blocks my transfer.",
+    "file": "app/bank.py",
+    "find": "WHERE customer_id = ? AND key = ?\"",
+    "replace": "WHERE customer_id > -? AND key = ?\""
+  },
+  {
+    "id": "B20",
+    "name": "Saved again, paid again",
+    "story": "Saving a monthly payment again on the day it was paid makes the app pay it a second time.",
+    "file": "app/bank.py",
+    "find": "if row[\"last_run_date\"] == start.isoformat():",
+    "replace": "if False:"
+  },
+  {
+    "id": "B21",
+    "name": "A monthly payment without a limit",
+    "story": "A customer can plan any amount for every month, also one that is over the limit of a payment.",
+    "file": "app/rules.py",
+    "find": "if halalas > TRANSFER_LIMIT:",
+    "replace": "if False:"
+  },
+  {
+    "id": "B22",
+    "name": "A stranger's bill every month",
+    "story": "A customer can plan a monthly payment for a bill that a stranger saved.",
+    "file": "app/bank.py",
+    "find": "own_saved_biller(con, customer_id, saved_biller_id)",
+    "replace": "pass",
+    "after": "def create_recurring("
+  },
+  {
+    "id": "B23",
+    "name": "A deleted bill still gets paid",
+    "story": "The customer deleted a biller, but the app still takes money for it.",
+    "file": "app/bank.py",
+    "find": "AND customer_id = ? AND removed = 0\"",
+    "replace": "AND customer_id = ?\""
+  },
+  {
+    "id": "B24",
+    "name": "One change, all payments",
+    "story": "A new amount for one monthly payment changes the amount of every monthly payment in the bank.",
+    "file": "app/bank.py",
+    "find": "SET amount_halalas = ? WHERE schedule_id = ?\"",
+    "replace": "SET amount_halalas = ? WHERE schedule_id > -?\""
   }
 ]
