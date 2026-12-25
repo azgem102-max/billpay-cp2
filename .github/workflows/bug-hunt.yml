@@ -1,0 +1,44 @@
+name: Bug hunt
+
+# Coverage shows which lines ran. This shows whether the tests notice a broken bank: 12 bugs are planted
+# into a copy of the app, one at a time, and every one of them must turn at least one API test red.
+# It takes several minutes, so it runs weekly and by hand, not on every commit.
+on:
+  schedule:
+    - cron: "0 0 * * 5"      # Friday 03:00 in Riyadh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bug-hunt-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  bug-hunt:
+    name: Plant 12 bugs, catch 12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: api-tests/pom.xml
+      - name: Hunt
+        run: python ci/bug_hunt.py --work "$RUNNER_TEMP/hunt" --out bug-hunt-result
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: bug-hunt-result
+          path: |
+            bug-hunt-result
+            ${{ runner.temp }}/hunt/*.log
+          if-no-files-found: error
+          retention-days: 30

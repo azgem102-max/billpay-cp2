@@ -1,0 +1,95 @@
+name: Load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "full: 0 to 50 users in 60 s, 5 minutes, 30 s down. short: the same 50 users in about a minute."
+        type: choice
+        options: [full, short]
+        default: full
+  schedule:
+    - cron: "0 23 * * 6"       # Sunday 02:00 in Riyadh, before the working week starts
+
+permissions:
+  contents: read
+
+env:
+  JMETER: apache-jmeter-5.6.3
+  # Published by Apache: https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz.sha512
+  JMETER_SHA512: 5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083
+  RESULTS: load-tests/results
+
+jobs:
+  load-test:
+    name: 50 customers at the same time
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Get JMeter and check that it is the real one
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/jmeter.tgz" "https://archive.apache.org/dist/jmeter/binaries/$JMETER.tgz"
+          echo "$JMETER_SHA512  $RUNNER_TEMP/jmeter.tgz" | sha512sum --check
+          tar -xzf "$RUNNER_TEMP/jmeter.tgz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/$JMETER/bin" >> "$GITHUB_PATH"
+
+      - name: Make a password and a test key for this run only
+        run: |
+          for name in BILLPAY_PASSWORD BILLPAY_TEST_KEY; do
+            value=$(openssl rand -hex 16)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+
+      - name: Start the app
+        run: |
+          mkdir -p "$RESULTS"
+          python app/server.py > "$RESULTS/app.log" 2>&1 &
+          echo "APP_PID=$!" >> "$GITHUB_ENV"
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8085/api/health
+
+      - name: Run the load test
+        env:
+          PROFILE: ${{ inputs.profile || 'full' }}
+        run: |
+          python load-tests/make_users.py
+          case "$PROFILE" in
+            full)  profile="-Jusers=50 -Jrampup=60 -Jhold=300 -Jrampdown=30" ;;
+            short) profile="-Jusers=50 -Jrampup=15 -Jhold=45 -Jrampdown=10" ;;
+          esac
+          # Once a second: time, processor time and memory of the app, so that a bottleneck is measured and not guessed.
+          tick=$((1000 / $(getconf CLK_TCK)))
+          while kill -0 "$APP_PID" 2>/dev/null; do
+            echo "$(date +%s%3N),$(awk -v t=$tick '{print ($14 + $15) * t}' "/proc/$APP_PID/stat"),$(awk '/VmRSS/ {print $2}' "/proc/$APP_PID/status")"
+            sleep 1
+          done > "$RESULTS/server.csv" &
+          watcher=$!
+          jmeter -n -t load-tests/billpay-load.jmx $profile -l "$RESULTS/results.jtl" -j "$RESULTS/jmeter.log"
+          kill "$watcher"
+
+      - name: Judge the run
+        run: python load-tests/analyze.py "$RESULTS/results.jtl" --server-stats "$RESULTS/server.csv"
+
+      - name: Make the JMeter dashboard
+        if: ${{ !cancelled() }}
+        run: jmeter -g "$RESULTS/results.jtl" -o "$RESULTS/dashboard" -j "$RESULTS/dashboard.log"
+
+      - name: Show the summary on the run page
+        if: ${{ !cancelled() }}
+        run: cat "$RESULTS/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: load-test-results
+          path: load-tests/results
+          if-no-files-found: error
