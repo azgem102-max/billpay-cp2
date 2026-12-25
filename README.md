@@ -121,6 +121,7 @@ docker compose --profile ui down -v
 The gate blocks when one of these is not true:
 
 * Each suite passes at least 95% of its tests. I judge the suites one by one, because in one shared percentage a big API suite would hide failures of the small UI suite.
+* Every critical test passes: 51 API tests and 17 UI tests about sign in, access and money. The classes are listed in [ci/gate.json](ci/gate.json). One failure is enough to block, because a percentage does not know what matters: a bank that pays twice breaks only 3 of 69 tests, and that is still 95.6%.
 * Both suites together run at least 70% of the app code, lines and branches.
 * The published reports hold no raw personal data.
 

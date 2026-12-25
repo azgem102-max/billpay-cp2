@@ -11,6 +11,8 @@ sys.path.insert(0, HERE)
 import quality_gate as gate  # noqa: E402  (the path must be set first)
 
 LIMITS = {"min_pass_rate": 95, "min_coverage": 70}
+with open(os.path.join(HERE, "gate.json"), encoding="utf-8") as file:
+    MUST_PASS = json.load(file)["must_pass"]      # the real list, for the tests that run the real command
 
 
 def suite(tests, failed=0, skipped=0):
@@ -54,6 +56,43 @@ class GateRules(unittest.TestCase):
         self.assertEqual(gate.shown(95.0), "95.0%")
 
 
+class CriticalTests(unittest.TestCase):
+    """One broken money test is 98.6% of 69, so the percentage alone would let it through."""
+    LIMITS = dict(LIMITS, must_pass={"API": ["TransfersTest", "LoginTest"]})
+
+    def judge(self, **classes):
+        done = {"TransfersTest": suite(20), "LoginTest": suite(9), "BillersTest": suite(40), **classes}
+        done = {name: c for name, c in done.items() if c}
+        total = {k: sum(c[k] for c in done.values()) for k in ("tests", "failed", "skipped")}
+        return gate.judge({"API": {**total, "failures": [], "classes": done}}, 90, self.LIMITS)
+
+    def test_all_critical_tests_pass(self):
+        self.assertTrue(self.judge()["passed"])
+
+    def test_one_broken_money_test_blocks_although_the_rate_is_fine(self):
+        r = self.judge(TransfersTest=suite(20, failed=1))
+        self.assertGreater(r["rules"][0]["value"], 98)
+        self.assertTrue(r["rules"][0]["ok"])
+        self.assertFalse(r["passed"])
+        self.assertEqual((gate.result_text(r["rules"][1]), r["rules"][1]["detail"]), ("28 of 29", "TransfersTest: 19 of 20"))
+
+    def test_the_same_failure_in_another_class_is_left_to_the_percentage(self):
+        self.assertTrue(self.judge(BillersTest=suite(40, failed=1))["passed"])
+
+    def test_a_skipped_critical_test_blocks(self):
+        self.assertFalse(self.judge(LoginTest=suite(9, skipped=1))["passed"])
+
+    def test_a_critical_class_that_never_ran_blocks(self):
+        r = self.judge(LoginTest=None)
+        self.assertFalse(r["passed"])
+        self.assertEqual(r["rules"][1]["detail"], "LoginTest did not run")
+
+    def test_every_critical_class_is_a_real_test_class(self):
+        for name, folder in (("API", "api-tests/src/test/java/com/billpay/api/tests"), ("UI", "ui-tests/src/test/java/com/billpay/ui/tests")):
+            for c in MUST_PASS[name]:
+                self.assertTrue(os.path.isfile(os.path.join(HERE, "..", *folder.split("/"), f"{c}.java")), c)
+
+
 class Reports(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -66,9 +105,11 @@ class Reports(unittest.TestCase):
             f.write(text)
         return path
 
-    def junit(self, name, good, bad=0):
-        cases = "".join(f'<testcase classname="a.B" name="ok{i}"/>' for i in range(good))
-        cases += "".join(f'<testcase classname="a.B" name="bad{i}"><failure message="m"/></testcase>' for i in range(bad))
+    def junit(self, name, good, bad=0, bad_class="Other"):
+        """A report in which every critical class ran. The failures are in another class unless the test asks for more."""
+        critical = MUST_PASS[name.upper()]
+        cases = "".join(f'<testcase classname="a.{critical[i % len(critical)]}" name="ok{i}"/>' for i in range(good))
+        cases += "".join(f'<testcase classname="a.{bad_class}" name="bad{i}"><failure message="m"/></testcase>' for i in range(bad))
         self.write(f"{name}/TEST-{name}.xml", f'<testsuite name="{name}">{cases}</testsuite>')
         return os.path.join(self.tmp.name, name)
 
@@ -88,6 +129,7 @@ class Reports(unittest.TestCase):
         got = gate.read_junit(os.path.join(self.tmp.name, "r"))
         self.assertEqual((got["tests"], got["failed"], got["skipped"]), (3, 1, 1))
         self.assertEqual(got["failures"], [{"test": "Y.b", "message": "m"}])
+        self.assertEqual(got["classes"]["Y"], {"tests": 1, "failed": 1, "skipped": 0})
 
     def test_a_cut_report_counts_as_no_report(self):
         self.write("cut/r.xml", '<testsuite><testcase name="a"/>')
@@ -105,10 +147,17 @@ class Reports(unittest.TestCase):
         self.assertIn("::error title=Quality gate blocked::API pass rate: 94.9%, needs at least 95%", out)
         self.assertIn("::error title=Quality gate blocked::Code coverage: 69.9%, needs at least 70%", out)
 
+    def test_the_command_stops_for_one_critical_test(self):
+        code, out, _ = self.run_gate(self.junit("api", 100), self.junit("ui", 28, 1, "TransferTests"), 88.2)
+        self.assertEqual(code, 1)
+        self.assertIn("ok    UI pass rate                 96.5%", out)
+        self.assertEqual(out.count("::error"), 1)
+        self.assertIn("::error title=Quality gate blocked::UI critical tests: 28 of 29, needs all of them (TransferTests: 14 of 15)", out)
+
     def test_the_command_stops_when_a_file_is_missing(self):
         code, out, _ = self.run_gate(self.junit("api", 100), os.path.join(self.tmp.name, "nothing"), None)
         self.assertEqual(code, 1)
-        self.assertEqual(out.count("::error"), 2)
+        self.assertEqual(out.count("::error"), 3)      # pass rate, critical tests and coverage
 
 
 if __name__ == "__main__":

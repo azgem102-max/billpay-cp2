@@ -6,6 +6,7 @@
     <test name="BillPay API">
         <classes>
             <class name="com.billpay.api.tests.HttpRulesTest"/>
+            <class name="com.billpay.api.tests.AccessTest"/>
             <class name="com.billpay.api.tests.LoginTest"/>
             <class name="com.billpay.api.tests.AccountsTest"/>
             <class name="com.billpay.api.tests.TransfersTest"/>
