@@ -35,10 +35,10 @@ One extra: coverage shows which lines ran, not whether a test would notice a wro
 |---|---|
 | UI suite | 29 tests, all pass |
 | API suite | 85 tests, all pass |
-| Code of the app that both suites ran | 92.9% of lines and branches |
+| Code of the app that both suites ran | 94.8% of lines and branches |
 | Load test, up to 50 users, 6.5 minutes | 12,255 requests, p95 2 ms, 0% errors, 31.3 requests per second. Every limit is met |
 | Run without pauses, 192 users | 1,292 requests per second at best. Balances stay at 1 ms, transfers wait 535 ms for one lock |
-| Bug hunt | 12 of 12 planted bugs caught by the API suite and blocked by the gate. The pass rate alone would block 3. See [reports/bug-hunt](reports/bug-hunt/README.md) |
+| Bug hunt | 26 of 26 planted bugs caught by the API suite and blocked by the gate. The pass rate alone would block 4. See [reports/bug-hunt](reports/bug-hunt/README.md) |
 
 ## Folders
 
