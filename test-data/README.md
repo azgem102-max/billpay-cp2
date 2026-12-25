@@ -21,7 +21,7 @@ Python 3.11+, no packages. From the project folder:
 python test-data/make_customers.py                               make the raw file
 python test-data/mask_data.py mask                               new masked file, new random key
 python test-data/mask_data.py compare                            before-after.md and .json
-python test-data/mask_data.py scan .                             exit 1 if personal data is found
+python test-data/mask_data.py scan . --shows-comparison billpay-report.html    exit 1 if personal data is found
 python -m unittest discover -s test-data -p "test_*.py"          the tests
 ```
 
