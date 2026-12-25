@@ -1,0 +1,18 @@
+# Static analysis, the third gate: rules that find real mistakes, not taste.
+line-length = 160
+target-version = "py311"
+
+[lint]
+select = [
+  "E9", "F",    # syntax errors, unknown names, unused imports and variables
+  "B",          # likely bugs, for example a changing default argument
+  "S",          # security, for example SQL built from text, weak hashes, hardcoded passwords
+  "PLE",        # certain errors
+]
+[lint.per-file-ignores]
+"test_*.py" = ["S101", "S603", "S105", "S106", "B905"]   # tests use assert, start programs and carry made-up values
+"bug_hunt.py" = ["S603", "S310"]                    # starts Maven and the app copy on purpose
+"smoke.py" = ["S310"]                               # opens the URL it is given on purpose
+"quality_gate.py" = ["S314"]                       # reads only XML that this pipeline's own suites wrote
+"make_customers.py" = ["S311"]                      # the invented customers must come out the same every time
+"bank.py" = ["S608"]                                 # one query adds a constant join; every value goes in as ?
