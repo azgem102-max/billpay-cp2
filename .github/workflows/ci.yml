@@ -42,7 +42,8 @@ jobs:
       - name: Tests of the quality gate
         run: python -m unittest discover -s ci -v
       - name: Scan the repository for raw personal data
-        run: python test-data/mask_data.py scan .
+        # The report page shows the before and after of one invented customer, like test-data/before-after.md.
+        run: python test-data/mask_data.py scan . --shows-comparison billpay-report.html
 
   # Stage 2. Two suites side by side. A failing test does not stop these jobs: they hand their reports over,
   # and the quality gate decides.
