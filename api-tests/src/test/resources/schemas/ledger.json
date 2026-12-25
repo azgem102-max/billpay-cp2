@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "GET /api/test/ledger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "accounts",
+    "total_balance",
+    "transfers",
+    "bill_payments",
+    "opening_total",
+    "paid_to_billers"
+  ],
+  "properties": {
+    "accounts": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "total_balance": {
+      "type": "number",
+      "multipleOf": 0.01,
+      "minimum": 0
+    },
+    "transfers": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bill_payments": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "opening_total": {
+      "type": "number",
+      "multipleOf": 0.01,
+      "minimum": 0
+    },
+    "paid_to_billers": {
+      "type": "number",
+      "multipleOf": 0.01,
+      "minimum": 0
+    }
+  }
+}

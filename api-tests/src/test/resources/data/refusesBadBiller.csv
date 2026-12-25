@@ -1,0 +1,3 @@
+case,field,value,status,code
+Bill number without its letter,bill_account_no,'123456',400,INVALID_FIELD
+Biller that does not exist,biller_id,99,404,BILLER_NOT_FOUND

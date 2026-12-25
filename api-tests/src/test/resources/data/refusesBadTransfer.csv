@@ -1,0 +1,8 @@
+case,field,value,status,code
+Zero,amount,0,400,INVALID_FIELD
+Negative amount,amount,-100,400,INVALID_FIELD
+Three decimals,amount,10.005,400,INVALID_FIELD
+Amount sent as text,amount,'100',400,INVALID_FIELD
+IBAN too short,to_iban,'SA12345',400,INVALID_FIELD
+IBAN of nobody,to_iban,'SA0000000000000000000000',404,BENEFICIARY_NOT_FOUND
+One halala over the limit,amount,20000.01,422,TRANSFER_LIMIT

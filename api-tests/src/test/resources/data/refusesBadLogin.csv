@@ -1,0 +1,4 @@
+case,username,password,status,code
+Wrong password,customer008,wrong,401,INVALID_CREDENTIALS
+Unknown user,nobody,the right one,401,INVALID_CREDENTIALS
+No password,customer008,,400,INVALID_FIELD
