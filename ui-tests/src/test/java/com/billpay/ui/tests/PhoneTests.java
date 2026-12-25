@@ -2,6 +2,7 @@ package com.billpay.ui.tests;
 
 import com.billpay.ui.data.Customers;
 import com.billpay.ui.pages.HomePage;
+import com.billpay.ui.pages.LoginPage;
 import com.billpay.ui.pages.ReceiptPage;
 import com.billpay.ui.pages.ReviewPage;
 import com.billpay.ui.pages.TransferPage;
@@ -29,7 +30,9 @@ public class PhoneTests extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     @Test(description = "The main journey works on a phone and no screen scrolls sideways")
     public void transferWorksOnAPhone() {
-        HomePage home = signIn(Customers.HAPPY);
+        LoginPage login = LoginPage.open();
+        assertTrue(login.fitsTheWidth(), "Sign in fits the width");
+        HomePage home = login.signIn(Customers.HAPPY);
         Evidence.shot("Phone home");
         assertTrue(home.fitsTheWidth(), "Home fits the width");
 
@@ -45,6 +48,7 @@ public class PhoneTests extends BaseTest {
         assertEquals(receipt.balanceAfter(), sar("9925.00"), "Balance on the receipt");
 
         assertTrue(receipt.shell().bills().fitsTheWidth(), "Bills fits the width");
+        assertTrue(receipt.shell().recurring().fitsTheWidth(), "Recurring fits the width");
         assertEquals(form.shell().home().accounts().get(1001), sar("9925.00"), "New balance on Home");
     }
 }

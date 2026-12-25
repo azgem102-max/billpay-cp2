@@ -18,14 +18,10 @@ public final class Customers {
     public static final Customer HAPPY = number(1);
     /** Exactly 300.00. */
     public static final Customer EXACT_300 = number(2);
-    /** Exactly 299.00. */
-    public static final Customer HAS_299 = number(3);
     /** 1,000.00 and a saved Internet Co. bill. */
     public static final Customer BILLS = number(4);
     /** 1,000.00, used for payment days that a month does not have. */
     public static final Customer DAY_31 = number(5);
-    /** 5,000.00 in a suspended account. */
-    public static final Customer SUSPENDED = number(6);
     /** Used only to lock the sign in. */
     public static final Customer LOCKED = number(7);
 

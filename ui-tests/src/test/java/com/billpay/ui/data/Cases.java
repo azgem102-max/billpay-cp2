@@ -8,8 +8,9 @@ import java.util.Map;
 /** Data rows from src/test/resources/data for the data-driven tests. */
 public final class Cases {
 
-    /** A transfer that must be refused, and the one place where the message belongs. */
-    public record Mistake(String name, Customer customer, String iban, String amount, String place) {
+    /** A transfer that must be refused, the one place where the message belongs, and its words. */
+    public record Mistake(String name, Customer customer, String iban, String amount, String place,
+                          String message) {
         @Override
         public String toString() {
             return name;
@@ -30,7 +31,7 @@ public final class Cases {
     public static Object[] transferMistakes() {
         return Csv.resource("data/transfer_mistakes.csv").stream().map(row -> new Mistake(row.get("case"),
                 Customers.number(Integer.parseInt(row.get("customer"))), iban(row), row.get("amount"),
-                row.get("place"))).toArray();
+                row.get("place"), row.get("message"))).toArray();
     }
 
     @DataProvider(name = "nextDates")

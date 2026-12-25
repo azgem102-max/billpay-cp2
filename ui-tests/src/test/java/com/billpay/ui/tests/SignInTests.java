@@ -19,7 +19,6 @@ import java.util.Set;
 import static com.billpay.ui.data.Money.sar;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNotEquals;
 
 @Epic("BillPay 2.0 web page")
 @Feature("Sign in and session")
@@ -46,7 +45,7 @@ public class SignInTests extends BaseTest {
         LoginPage login = LoginPage.open().signInRefused(Customers.HAPPY, WRONG);
         Evidence.shot("Wrong password");
 
-        assertFalse(login.error().isBlank(), "The message must say something");
+        assertEquals(login.error(), "The username or the password is wrong.", "Message");
         assertFalse(login.showsABalance(), "No balance without sign in");
     }
 
@@ -57,11 +56,10 @@ public class SignInTests extends BaseTest {
         for (int attempt = 1; attempt <= 3; attempt++) {
             login.signInRefused(Customers.LOCKED, WRONG);
         }
-        String wrongPassword = login.error();
         login = LoginPage.open().signInRefused(Customers.LOCKED, Config.password());
         Evidence.shot("Sign in locked");
 
-        assertNotEquals(login.error(), wrongPassword, "The customer must learn that the sign in is locked");
+        assertEquals(login.error(), "This user is locked after 3 wrong passwords.", "Message");
         assertFalse(login.showsABalance(), "No balance while locked");
     }
 
@@ -97,6 +95,7 @@ public class SignInTests extends BaseTest {
         LoginPage login = home.shell().billsWithDeadSession();
         Evidence.shot("Session ended");
 
+        assertEquals(login.error(), "You were signed out. Please sign in again.", "Message");
         assertFalse(login.showsABalance(), "No balance after the session ended");
     }
 }
