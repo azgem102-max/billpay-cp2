@@ -1,10 +1,14 @@
 # BillPay 2.0: Capstone CP2
 
+[![BillPay CI](https://github.com/azgem102-max/billpay-cp2/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/azgem102-max/billpay-cp2/actions/workflows/ci.yml)
+
 By Azzam Alkanhal, for the course Automation and Quality Engineering Fundamentals at Al Rajhi Bank.
 
 BillPay is a small banking app that I use as the system under test: accounts, transfers, bills and recurring payments. Around it I built what CP2 asks for: a UI suite, an API suite, a load test, masked test data, and a pipeline that stops a bad build. All customers are invented. The rules of the app are in [docs/contract.md](docs/contract.md), and every suite tests against that file.
 
 **Start here:** [reports/billpay-report.html](reports/billpay-report.html) shows the whole project on one interactive page. GitHub does not open HTML pages, so download it and open it in a browser.
+
+[![The first screen of the project page: the bank building between its four stone towers](docs/report.png)](reports/billpay-report.html)
 
 ## Where each requirement is
 
