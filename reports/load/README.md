@@ -1,5 +1,7 @@
 # Load test report
 
+## Executive summary
+
 **Every limit is met.** With up to 50 customers at the same time, BillPay answered 12,255 requests in 391 seconds. 95% of the answers came within 2 ms, 0% were errors, and after 4,085 transfers the ledger still balances.
 
 I wrote the limits down before the first run, in [criteria.json](../../load-tests/criteria.json).
