@@ -31,6 +31,12 @@ Written in `criteria.json` before the first run.
 A run also fails when a sign in fails, when money is missing from the ledger, or when the ledger and JMeter count a different number of transfers without a reason.
 A wrong answer is an error even with a good status code: a receipt needs a reference and the amount that was sent, and the new balance may not be below the receipt.
 
+## How far can it go?
+
+The normal run only shows that 50 customers are no problem. So a second run beside it takes out every pause and lets 192 users join, one each second. `find_limit.py` shows where more users stop making the app faster, and what they wait for. This run has no limit to pass, but it fails when money is missing from the ledger.
+
+The same plan does it: `-Jusers=192 -Jrampup=192 -Jhold=5 -Jrampdown=1 -Jpause=0 -Jtop=1`, then `python load-tests/find_limit.py load-tests/results/results.jtl`.
+
 ## Run
 
 On GitHub: Actions, **Load test**, Run workflow. It also runs every Sunday at 02:00 Riyadh time.

@@ -2,7 +2,7 @@
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
     <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="BillPay load test" enabled="true">
-      <stringProp name="TestPlan.comments">0 to 50 users in 60 s, 50 users for 5 minutes, down to 0 in 30 s. Every value can be changed with -Jname=value: protocol, host, port, users, rampup, hold, rampdown (seconds). The password comes from -Jpassword or the variable BILLPAY_PASSWORD.</stringProp>
+      <stringProp name="TestPlan.comments">0 to 50 users in 60 s, 50 users for 5 minutes, down to 0 in 30 s. Every value can be changed with -Jname=value: protocol, host, port, users, rampup, hold, rampdown (seconds), pause (1 = normal pauses, 0 = none), top (largest transfer in SAR). The password comes from -Jpassword or the variable BILLPAY_PASSWORD.</stringProp>
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true"><collectionProp name="Arguments.arguments"/></elementProp>
@@ -126,8 +126,8 @@ vars.put('leaveAt', (start + (up + hold) * 1000 + wait).toString())</stringProp>
           </HTTPSamplerProxy>
           <hashTree>
             <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="Looks around, 1 to 2 s" enabled="true">
-              <stringProp name="ConstantTimer.delay">1000</stringProp>
-              <stringProp name="RandomTimer.range">1000</stringProp>
+              <stringProp name="ConstantTimer.delay">${__groovy((1000 * (props.getProperty('pause'\, '1') as BigDecimal)) as long)}</stringProp>
+              <stringProp name="RandomTimer.range">${__groovy((1000 * (props.getProperty('pause'\, '1') as BigDecimal)) as long)}</stringProp>
             </UniformRandomTimer>
             <hashTree/>
             <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="The balance is a number and the account is mine" enabled="true">
@@ -179,7 +179,7 @@ if (problem) { AssertionResult.setFailure(true); AssertionResult.setFailureMessa
               <stringProp name="script">import java.util.concurrent.ThreadLocalRandom
 import org.apache.jmeter.services.FileServer
 
-// Any other load customer, 1.00 to 25.00 SAR: far below the daily limit of 50,000.
+// Any other load customer, 1.00 to 25.00 SAR: far below the daily limit of 50,000. -Jtop=1 sends 1 SAR each time.
 def payees = props.computeIfAbsent('billpay.payees') {
     new File(FileServer.fileServer.baseDir, 'users.csv').readLines('UTF-8').drop(1)*.split(',').collect { it[2] }
 }
@@ -187,13 +187,13 @@ def random = ThreadLocalRandom.current()
 def payee = vars.get('iban')
 while (payee == vars.get('iban')) payee = payees[random.nextInt(payees.size())]
 vars.put('payee', payee)
-vars.put('amount', BigDecimal.valueOf(random.nextLong(100, 2501), 2).toPlainString())
+vars.put('amount', BigDecimal.valueOf(random.nextLong(100, (props.getProperty('top', '25') as long) * 100 + 1), 2).toPlainString())
 vars.put('key', UUID.randomUUID().toString())</stringProp>
             </JSR223PreProcessor>
             <hashTree/>
             <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="Fills in the form, 1.5 to 3 s" enabled="true">
-              <stringProp name="ConstantTimer.delay">1500</stringProp>
-              <stringProp name="RandomTimer.range">1500</stringProp>
+              <stringProp name="ConstantTimer.delay">${__groovy((1500 * (props.getProperty('pause'\, '1') as BigDecimal)) as long)}</stringProp>
+              <stringProp name="RandomTimer.range">${__groovy((1500 * (props.getProperty('pause'\, '1') as BigDecimal)) as long)}</stringProp>
             </UniformRandomTimer>
             <hashTree/>
             <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="The receipt has a reference and my amount" enabled="true">
@@ -225,8 +225,8 @@ if (problem) { AssertionResult.setFailure(true); AssertionResult.setFailureMessa
           </HTTPSamplerProxy>
           <hashTree>
             <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="The app refreshes, 0.3 to 0.7 s" enabled="true">
-              <stringProp name="ConstantTimer.delay">300</stringProp>
-              <stringProp name="RandomTimer.range">400</stringProp>
+              <stringProp name="ConstantTimer.delay">${__groovy((300 * (props.getProperty('pause'\, '1') as BigDecimal)) as long)}</stringProp>
+              <stringProp name="RandomTimer.range">${__groovy((400 * (props.getProperty('pause'\, '1') as BigDecimal)) as long)}</stringProp>
             </UniformRandomTimer>
             <hashTree/>
             <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="The new balance fits the receipt" enabled="true">
