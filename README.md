@@ -11,10 +11,10 @@ BillPay is a small banking app that I use as the system under test: accounts, tr
 | CP2 requirement | Proof |
 |---|---|
 | UI suite with Page Objects | [ui-tests/src/test/java/com/billpay/ui](ui-tests/src/test/java/com/billpay/ui), Page Objects in `pages/`, tests in `tests/` |
-| API suite, data driven | [api-tests/src/test/java/com/billpay/api](api-tests/src/test/java/com/billpay/api), test data in [api-tests/src/test/resources](api-tests/src/test/resources) |
+| API suite, data driven (23 of the 69 cases come from 7 CSV files) | [api-tests/src/test/java/com/billpay/api](api-tests/src/test/java/com/billpay/api), test data in [api-tests/src/test/resources](api-tests/src/test/resources) |
 | Both suites run on every commit | [.github/workflows/ci.yml](.github/workflows/ci.yml): push to main, every pull request, 02:00 Riyadh time, by hand |
 | Quality gate that stops the pipeline | [ci/quality_gate.py](ci/quality_gate.py), limits in [ci/gate.json](ci/gate.json), its own tests in [ci/test_quality_gate.py](ci/test_quality_gate.py) |
-| Evidence of a blocked run | [Run 51786474131](https://github.com/azgem102-max/billpay-cp2/actions/runs/51786474131), log and pictures in [reports/gate](reports/gate/README.md) |
+| Evidence of a blocked run | [Run 51786474131](https://github.com/azgem102-max/billpay-cp2/actions/runs/51786474131), the full log of the gate in [reports/gate](reports/gate/README.md) |
 | Evidence of the passing run after it | [Run 51787074259](https://github.com/azgem102-max/billpay-cp2/actions/runs/51787074259), log in [reports/gate](reports/gate/README.md) |
 | Load test of two endpoints or more, with p50, p90, p99, throughput and error rate | **Report: [reports/load/README.md](reports/load/README.md).** Plan: [load-tests/billpay-load.jmx](load-tests/billpay-load.jmx), targets set before the run in [load-tests/criteria.json](load-tests/criteria.json), how to run it in [load-tests/README.md](load-tests/README.md). |
 | Masked test data and the tool that masks it | [test-data/mask_data.py](test-data/mask_data.py), result in [test-data/customers.masked.csv](test-data/customers.masked.csv) |
@@ -31,7 +31,7 @@ One extra: coverage shows which lines ran, not whether a test would notice a wro
 | UI suite | 29 tests, all pass |
 | API suite | 69 tests, all pass |
 | Code of the app that both suites ran | 92.9% of lines and branches |
-| Load test, 50 users for 5 minutes | 12,255 requests, p95 2 ms, 0% errors, 31.3 requests per second. Every limit is met |
+| Load test, up to 50 users, 6.5 minutes | 12,255 requests, p95 2 ms, 0% errors, 31.3 requests per second. Every limit is met |
 | Run without pauses, 192 users | 1,292 requests per second at best. Balances stay at 1 ms, transfers wait 535 ms for one lock |
 | Bug hunt | 12 of 12 planted bugs caught by the API suite, see [reports/bug-hunt](reports/bug-hunt/README.md) |
 
@@ -134,4 +134,4 @@ python ci/quality_gate.py --suite API=nothing --suite UI=nothing --coverage noth
 
 ## Branches and commits
 
-I work on `feature/cp2-implementation` and open a pull request to `main`. The pipeline runs on the pull request, and I merge only when the gate is green. Commit messages follow Conventional Commits, for example `feat:`, `test:`, `ci:`, `docs:`, one logical change per commit.
+I work on `feature/cp2-implementation` and open a pull request to `main`. The pipeline runs on the pull request, and I merge only when the gate is green. That is my own rule: GitHub enforces it only for public repositories and paid plans, and this one is private and free. Commit messages follow Conventional Commits, for example `feat:`, `test:`, `ci:`, `docs:`, one logical change per commit.
