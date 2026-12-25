@@ -17,6 +17,7 @@
             <class name="com.billpay.api.tests.BillPaymentsTest"/>
             <class name="com.billpay.api.tests.RecurringPaymentsTest"/>
             <class name="com.billpay.api.tests.RecurringRunTest"/>
+            <class name="com.billpay.api.tests.NewYearTest"/>
         </classes>
     </test>
 </suite>

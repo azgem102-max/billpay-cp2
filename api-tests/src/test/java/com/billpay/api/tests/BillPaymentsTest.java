@@ -21,6 +21,7 @@ public class BillPaymentsTest extends BaseTest {
     public void billAgreesWithTheLedger() {
         Customer customer = Customers.fresh();
         BillPay api = BillPay.signIn(customer);
+        int water = api.saveBiller(Bodies.biller(2, "W-123456")).path("saved_biller_id");
         int electricity = saveElectricityBill(api);
 
         Response before = TestDesk.ledger();
@@ -33,6 +34,7 @@ public class BillPaymentsTest extends BaseTest {
         assertEquals(change(before, after, "paid_to_billers"), new BigDecimal("245.75"), "paid to billers");
         assertEquals(change(before, after, "total_balance"), new BigDecimal("-245.75"), "total of all accounts");
         assertEquals(after.<Integer>path("bill_payments"), before.<Integer>path("bill_payments") + 1, "bill payments");
+        api.payBill(Bodies.bill(customer, water, "10")).then().statusCode(201).body("biller_name", equalTo("Water Co."));
     }
 
     @Test(description = "A bill over the balance is refused and nothing is paid")
@@ -51,6 +53,45 @@ public class BillPaymentsTest extends BaseTest {
         assertRefused(BillPay.signIn(customer).payBill(Bodies.bill(customer, notMine, "100")),
                 404, "BILLER_NOT_FOUND");
         assertEquals(balanceOf(customer), "100000.00");
+    }
+
+    @Test(description = "A deleted biller cannot be paid any more")
+    public void deletedBillerCannotBePaid() {
+        Customer customer = Customers.fresh();
+        BillPay api = BillPay.signIn(customer);
+        int electricity = saveElectricityBill(api);
+        api.deleteSavedBiller(electricity).then().statusCode(204);
+        assertRefused(api.payBill(Bodies.bill(customer, electricity, "100")), 404, "BILLER_NOT_FOUND");
+        assertEquals(balanceOf(customer), "100000.00");
+    }
+
+    @Test(description = "Nobody can pay a bill from someone else's account")
+    public void otherAccountCannotPay() {
+        BillPay thief = BillPay.signIn(Customers.fresh());
+        Customer owner = Customers.fresh();
+        assertRefused(thief.payBill(Bodies.bill(owner, saveElectricityBill(thief), "100")), 403, "NOT_YOUR_ACCOUNT");
+        assertEquals(balanceOf(owner), "100000.00");
+    }
+
+    @Test(description = "A suspended account cannot pay a bill")
+    public void suspendedAccountCannotPay() {
+        Customer customer = Customers.number(Customers.SUSPENDED);
+        BillPay api = BillPay.signIn(customer);
+        assertRefused(api.payBill(Bodies.bill(customer, saveElectricityBill(api), "100")), 422, "ACCOUNT_NOT_ACTIVE");
+        assertEquals(balanceOf(customer), "5000.00");
+    }
+
+    @Test(description = "Bills and transfers share the limits: 20000 at once, 50000 in a day")
+    public void limitsHoldForBillsToo() {
+        Customer customer = Customers.fresh();
+        BillPay api = BillPay.signIn(customer);
+        int electricity = saveElectricityBill(api);
+        assertRefused(api.payBill(Bodies.bill(customer, electricity, "20000.01")), 422, "TRANSFER_LIMIT", "amount");
+
+        api.payBill(Bodies.bill(customer, electricity, "20000")).then().statusCode(201);
+        api.transfer(Bodies.transfer(customer, Customers.fresh(), "20000")).then().statusCode(201);
+        assertRefused(api.payBill(Bodies.bill(customer, electricity, "10000.01")), 422, "DAILY_LIMIT", "amount");
+        assertEquals(balanceOf(customer), "60000.00");
     }
 
     private static BigDecimal change(Response before, Response after, String total) {

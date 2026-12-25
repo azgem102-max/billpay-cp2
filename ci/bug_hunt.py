@@ -108,7 +108,7 @@ def run_suite(work, port, maven):
 
 def verdict(counts, limits):
     """What the quality gate says about this API report: the percentage alone, and all its rules for the suite together."""
-    only_api = {**limits, "must_pass": {"API": limits["must_pass"]["API"]}}
+    only_api = {**limits, "min_tests": {}, "must_pass": {"API": limits["must_pass"]["API"]}}
     rate, critical = quality_gate.judge({"API": counts}, None, only_api)["rules"][:2]
     return {"pass_rate": round(rate["value"], 2), "rate_blocks": not rate["ok"], "critical_failed": critical["limit"] - critical["value"],
             "blocked": not (rate["ok"] and critical["ok"])}

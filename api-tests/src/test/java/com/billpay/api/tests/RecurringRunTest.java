@@ -18,7 +18,7 @@ import java.util.Map;
 import static org.testng.Assert.assertEquals;
 
 /**
- * One November, lived once before the tests: five customers set up a payment, the business date goes to the 30th,
+ * One November, lived once before the tests: six customers set up a payment, the business date goes to the 30th,
  * and each test looks at one of them.
  */
 @Feature("Recurring payments, a month later")
@@ -30,6 +30,8 @@ public class RecurringRunTest extends BaseTest {
     private int neverEnough;
     private int toppedUp;
     private int cancelled;
+    private int savedAgain;
+    private Customer busyCustomer;
 
     @BeforeClass
     public void liveThroughNovember() {
@@ -40,7 +42,13 @@ public class RecurringRunTest extends BaseTest {
         cancelled = schedule(Customers.TWO_ACCOUNTS, "10", 10);
         BillPay.signIn(Customers.number(Customers.TWO_ACCOUNTS)).cancelSchedule(cancelled).then().statusCode(204);
 
+        busyCustomer = Customers.fresh();
+        BillPay busy = BillPay.signIn(busyCustomer);
+        savedAgain = busy.schedule(Bodies.recurring(busyCustomer, saveElectricityBill(busy), "60", 17))
+                .path("schedule_id");
+
         runTo("2026-11-17");
+        busy.changeSchedule(savedAgain, Map.of("pay_day", 17)).then().statusCode(200);
         Customer friend = Customers.fresh();
         BillPay.signIn(friend).transfer(Bodies.transfer(friend, Customers.number(Customers.HAS_300), "100"))
                 .then().statusCode(201);
@@ -80,10 +88,16 @@ public class RecurringRunTest extends BaseTest {
         assertEquals(balanceOf(Customers.number(Customers.TWO_ACCOUNTS)), "10000.00");
     }
 
+    @Test(description = "Saving the plan again on its payment day does not pay twice")
+    public void savingAgainDoesNotPayTwice() {
+        assertEquals(runsOf(savedAgain), List.of("2026-11-17 paid"));
+        assertEquals(balanceOf(busyCustomer), "99940.00");
+    }
+
     @Test(description = "After the month the books still balance")
     public void booksBalance() {
         Response ledger = TestDesk.ledger();
-        assertEquals(money(ledger, "paid_to_billers"), "490.00", "50 + 40 + 400");
+        assertEquals(money(ledger, "paid_to_billers"), "550.00", "50 + 40 + 400 + 60");
         BigDecimal inAccounts = new BigDecimal(money(ledger, "total_balance"));
         BigDecimal atBillers = new BigDecimal(money(ledger, "paid_to_billers"));
         assertEquals(inAccounts.add(atBillers).toString(), money(ledger, "opening_total"), "accounts + billers");

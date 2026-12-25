@@ -97,6 +97,13 @@
                         -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
                         -Xmx256m -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8 -Duser.language=en
                     </argLine>
+                    <properties>
+                        <!-- testng.xml names the one report listener this project needs -->
+                        <property>
+                            <name>usedefaultlisteners</name>
+                            <value>false</value>
+                        </property>
+                    </properties>
                     <systemPropertyVariables>
                         <env>${env}</env>
                         <allure.results.directory>${allure.results.directory}</allure.results.directory>

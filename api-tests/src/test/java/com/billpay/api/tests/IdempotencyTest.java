@@ -8,6 +8,7 @@ import io.qameta.allure.Feature;
 import io.restassured.response.Response;
 import org.testng.annotations.Test;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -30,6 +31,9 @@ public class IdempotencyTest extends BaseTest {
         Response again = api.transfer(body, key);
         again.then().statusCode(200).body("", equalTo(first.path("")));
         assertEquals(balanceOf(sender), "99500.00");
+
+        api.transfer(body, UUID.randomUUID().toString()).then().statusCode(201);   // a new key is a new transfer
+        assertEquals(balanceOf(sender), "99000.00");
     }
 
     @Test(description = "The same key with another amount is refused and moves nothing more")
@@ -41,6 +45,17 @@ public class IdempotencyTest extends BaseTest {
 
         api.transfer(body, key).then().statusCode(201);
         assertRefused(api.transfer(Bodies.with(body, "amount", 600), key), 409, "KEY_REUSED");
+        assertRefused(api.transfer(body, "k".repeat(101)), 400, "INVALID_FIELD");   // a key has at most 100 letters
         assertEquals(balanceOf(sender), "99500.00");
+    }
+
+    @Test(description = "Two customers can use the same key, each one's money moves")
+    public void keyBelongsToOneCustomer() {
+        String key = UUID.randomUUID().toString();
+        for (Customer sender : List.of(Customers.fresh(), Customers.fresh())) {
+            BillPay.signIn(sender).transfer(Bodies.transfer(sender, Customers.fresh(), "500"), key)
+                    .then().statusCode(201);
+            assertEquals(balanceOf(sender), "99500.00", sender.username());
+        }
     }
 }

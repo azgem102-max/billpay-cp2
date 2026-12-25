@@ -75,7 +75,7 @@ public final class BillsPage extends SignedInPage {
 
     @Step("Try to delete {nickname}")
     public BillsPage deleteRefused(String nickname) {
-        row(nickname).findElement(DELETE).click();
+        clickIn(row(nickname), DELETE);
         waitUntilIdle();
         wait.until(d -> hasMessage(FORM_ERROR));
         return this;
@@ -94,7 +94,7 @@ public final class BillsPage extends SignedInPage {
     }
 
     private void submitPayment(String nickname, int account, String amount) {
-        row(nickname).findElement(PAY).click();
+        clickIn(row(nickname), PAY);
         choose(PAY_FROM, String.valueOf(account));
         type(PAY_AMOUNT, amount);
         click(PAY_CONFIRM);

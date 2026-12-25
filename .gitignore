@@ -11,6 +11,7 @@ out/
 evidence/
 gate-result/
 bug-hunt-result/
+ci/bug-hunt/
 .allure/
 *.db
 *.db-*

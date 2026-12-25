@@ -1,9 +1,12 @@
 {
   "min_pass_rate": 95,
   "min_coverage": 70,
+  "min_tests": {"API": 85, "UI": 29},
   "must_pass": {
-    "API": ["AccessTest", "AccountsTest", "BillPaymentsTest", "IdempotencyTest", "LoginTest", "ParallelTransfersTest",
-            "RecurringRunTest", "TransferLimitsTest", "TransfersTest"],
-    "UI": ["SignInTests", "TransferTests"]
+    "API": ["AccessTest", "AccountsTest", "BillPaymentsTest", "IdempotencyTest", "LoginTest", "NewYearTest",
+            "ParallelTransfersTest", "RecurringPaymentsTest", "RecurringRunTest", "TransferLimitsTest", "TransfersTest"],
+    "UI": ["SignInTests", "TransferTests",
+           "BillsTests.addABillerAndPayIt", "BillsTests.billLargerThanTheBalanceIsRefused",
+           "RecurringTests.paymentLeavesTheAccountOnItsDay", "RecurringTests.cancelledPaymentTakesNoMoney"]
   }
 }

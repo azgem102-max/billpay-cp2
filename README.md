@@ -15,10 +15,10 @@ BillPay is a small banking app that I use as the system under test: accounts, tr
 | CP2 requirement | Proof |
 |---|---|
 | UI suite with Page Objects | [ui-tests/src/test/java/com/billpay/ui](ui-tests/src/test/java/com/billpay/ui), Page Objects in `pages/`, tests in `tests/` |
-| API suite, data driven (23 of the 69 cases come from 7 CSV files) | [api-tests/src/test/java/com/billpay/api](api-tests/src/test/java/com/billpay/api), test data in [api-tests/src/test/resources](api-tests/src/test/resources) |
+| API suite, data driven (27 of the 85 cases come from 7 CSV files) | [api-tests/src/test/java/com/billpay/api](api-tests/src/test/java/com/billpay/api), test data in [api-tests/src/test/resources](api-tests/src/test/resources) |
 | Both suites run on every commit | [.github/workflows/ci.yml](.github/workflows/ci.yml): push to main, every pull request, 02:00 Riyadh time, by hand |
 | Quality gate that stops the pipeline | [ci/quality_gate.py](ci/quality_gate.py), limits in [ci/gate.json](ci/gate.json), its own tests in [ci/test_quality_gate.py](ci/test_quality_gate.py) |
-| Evidence of a blocked run | [Run 51812603993](https://github.com/azgem102-max/billpay-cp2/actions/runs/51812603993): one test found a real bug, and the gate stopped the release. The full log and a picture are in [reports/gate](reports/gate/README.md) |
+| Evidence of a blocked run | [Run 51812603993](https://github.com/azgem102-max/billpay-cp2/actions/runs/51812603993): one test found a real bug, and the gate stopped the release. The words of the gate and a picture of the bug are in [reports/gate](reports/gate/README.md) |
 | Evidence of the passing run after it | [Run 51813608372](https://github.com/azgem102-max/billpay-cp2/actions/runs/51813608372) with the bug fixed, log in [reports/gate](reports/gate/README.md) |
 | Load test of two endpoints or more, with p50, p90, p99, throughput and error rate | **Report: [reports/load/README.md](reports/load/README.md).** Plan: [load-tests/billpay-load.jmx](load-tests/billpay-load.jmx), targets set before the run in [load-tests/criteria.json](load-tests/criteria.json), how to run it in [load-tests/README.md](load-tests/README.md). |
 | Masked test data and the tool that masks it | [test-data/mask_data.py](test-data/mask_data.py), result in [test-data/customers.masked.csv](test-data/customers.masked.csv) |
@@ -27,18 +27,18 @@ BillPay is a small banking app that I use as the system under test: accounts, tr
 | Which test watches which rule, and what is not tested | [docs/test-map.md](docs/test-map.md) |
 | Sample reports for the evaluator | [reports](reports) |
 
-One extra: coverage shows which lines ran, not whether a test would notice a wrong result. [ci/bug_hunt.py](ci/bug_hunt.py) plants 12 realistic bugs into a copy of the app, one at a time, checks that the API suite catches each one, and asks the gate whether it would block the release. The bugs are in [ci/bugs.json](ci/bugs.json).
+One extra: coverage shows which lines ran, not whether a test would notice a wrong result. [ci/bug_hunt.py](ci/bug_hunt.py) plants 26 realistic bugs into a copy of the app, one at a time, checks that the API suite catches each one, and asks the gate whether it would block the release. They came in two rounds: my first suite of 69 tests caught the first 12, and I wrote the missing tests for the other 14. The bugs are in [ci/bugs.json](ci/bugs.json).
 
 ## Results
 
 | What | Result |
 |---|---|
 | UI suite | 29 tests, all pass |
-| API suite | 69 tests, all pass |
-| Code of the app that both suites ran | 92.9% of lines and branches |
+| API suite | 85 tests, all pass |
+| Code of the app that both suites ran | 94.8% of lines and branches |
 | Load test, up to 50 users, 6.5 minutes | 12,255 requests, p95 2 ms, 0% errors, 31.3 requests per second. Every limit is met |
 | Run without pauses, 192 users | 1,292 requests per second at best. Balances stay at 1 ms, transfers wait 535 ms for one lock |
-| Bug hunt | 12 of 12 planted bugs caught by the API suite and blocked by the gate. The pass rate alone would block 3. See [reports/bug-hunt](reports/bug-hunt/README.md) |
+| Bug hunt | 26 of 26 planted bugs caught by the API suite and blocked by the gate. The pass rate alone would block 4. See [reports/bug-hunt](reports/bug-hunt/README.md) |
 
 ## Folders
 
@@ -85,7 +85,7 @@ export BILLPAY_TEST_KEY=$(openssl rand -hex 16)
 
 ## Run it
 
-Start the app in the terminal where the two variables are set, and run the tests in a second terminal with the same two values. The commands are the same on Windows PowerShell and on Linux (write `python3` where `python` is not found).
+Start the app in the terminal where the two variables are set, and run the tests in a second terminal with the same two values. To copy them, print both in the first terminal (`$env:BILLPAY_PASSWORD; $env:BILLPAY_TEST_KEY` on Windows, `echo $BILLPAY_PASSWORD $BILLPAY_TEST_KEY` on Linux) and set the same values in the second. The commands are the same on Windows PowerShell and on Linux (write `python3` where `python` is not found).
 
 | What | Command |
 |---|---|
@@ -126,7 +126,8 @@ docker compose --profile ui down -v
 The gate blocks when one of these is not true:
 
 * Each suite passes at least 95% of its tests. I judge the suites one by one, because in one shared percentage a big API suite would hide failures of the small UI suite.
-* Every critical test passes: 51 API tests and 17 UI tests about sign in, access and money. The classes are listed in [ci/gate.json](ci/gate.json). One failure is enough to block, because a percentage does not know what matters: a bank that pays twice breaks only 3 of 69 tests, and that is still 95.6%.
+* Every critical test passes: 74 API tests and 21 UI tests about sign in, access and money. They are listed in [ci/gate.json](ci/gate.json). One failure is enough to block, because a percentage does not know what matters: a bank that pays twice breaks only 3 of 85 tests, and that is still 96.4%.
+* No test got lost: 85 API tests and 29 UI tests at least. A suite that quietly runs half of its tests also passes 100% of them.
 * Both suites together run at least 70% of the app code, lines and branches.
 * The published reports hold no raw personal data.
 

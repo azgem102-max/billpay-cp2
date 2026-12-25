@@ -13,6 +13,7 @@ import org.testng.annotations.Test;
 
 import java.util.Map;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.testng.Assert.assertEquals;
@@ -35,6 +36,8 @@ public class TransfersTest extends BaseTest {
         assertEquals(money(receipt, "balance_after"), row.get("sender_has"), "balance on the receipt");
         assertEquals(balanceOf(sender), row.get("sender_has"), "sender");
         assertEquals(balanceOf(receiver), row.get("receiver_has"), "receiver");
+        BillPay.signIn(receiver).transactions(receiver.account()).then()
+                .body("description", contains("Transfer from " + sender.maskedName()));
     }
 
     @Test(description = "Ten transfers of 0.10 add up to exactly one riyal")
@@ -97,6 +100,16 @@ public class TransfersTest extends BaseTest {
         assertNothingMoved(sender, "5000.00");
     }
 
+    @Test(description = "A suspended account cannot receive money")
+    public void suspendedAccountCannotReceive() {
+        Customer sender = Customers.fresh();
+        Customer receiver = Customers.number(Customers.SUSPENDED);
+        assertRefused(BillPay.signIn(sender).transfer(Bodies.transfer(sender, receiver, "100")),
+                422, "ACCOUNT_NOT_ACTIVE", "to_iban");
+        assertNothingMoved(sender, "100000.00");
+        assertNothingMoved(receiver, "5000.00");
+    }
+
     @Test(description = "Nobody can send money from someone else's account")
     public void otherAccountCannotBeTheSource() {
         Customer thief = Customers.fresh();
@@ -111,6 +124,7 @@ public class TransfersTest extends BaseTest {
     public void onlyTheSenderReadsTheReceipt() {
         Customer sender = Customers.fresh();
         BillPay api = BillPay.signIn(sender);
+        api.transfer(Bodies.transfer(sender, Customers.fresh(), "10")).then().statusCode(201);   // not this one
         Response receipt = api.transfer(Bodies.transfer(sender, Customers.fresh(), "75.25"));
         String reference = receipt.path("reference");
 

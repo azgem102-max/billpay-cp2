@@ -11,6 +11,7 @@ import org.testng.annotations.Test;
 
 import java.time.LocalDate;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.testng.Assert.assertEquals;
 
 /** The daily limit: 50000 from one account in one business day. */
@@ -20,11 +21,13 @@ public class TransferLimitsTest extends BaseTest {
     @Test(description = "50000 in a day is allowed, one halala more is not")
     public void dailyLimitIsExact() {
         Customer sender = Customers.fresh();
+        Customer friend = Customers.fresh();
+        BillPay.signIn(friend).transfer(Bodies.transfer(friend, sender, "5000")).then().statusCode(201);   // no extra room
         send(sender, "20000").then().statusCode(201);
         send(sender, "20000").then().statusCode(201);
         send(sender, "10000").then().statusCode(201);
         assertRefused(send(sender, "0.01"), 422, "DAILY_LIMIT");
-        assertEquals(balanceOf(sender), "50000.00");
+        assertEquals(balanceOf(sender), "55000.00");
     }
 
     @Test(description = "A refused transfer does not use up the daily limit")
@@ -32,7 +35,9 @@ public class TransferLimitsTest extends BaseTest {
         Customer sender = Customers.fresh();
         send(sender, "20000").then().statusCode(201);
         send(sender, "20000").then().statusCode(201);
-        assertRefused(send(sender, "10000.01"), 422, "DAILY_LIMIT");
+        Response refused = send(sender, "10000.01");
+        assertRefused(refused, 422, "DAILY_LIMIT");
+        refused.then().body("error.message", containsString(" 10,000.00 SAR more today"));
         send(sender, "10000").then().statusCode(201);
     }
 

@@ -6,9 +6,10 @@ Rules, with the limits in ci/gate.json:
   1. Each suite passes at least 95% of its tests. The suites are judged one by one, because in a shared
      percentage a big suite hides the failures of a small one.
   2. The critical tests all pass: sign in, access and everything that moves money. A bank that pays twice breaks
-     3 of 69 tests, which is 95.6%, so the percentage alone would release it.
-  3. The suites together run at least 70% of the app's code.
-  4. Every --check NAME=OUTCOME is "success", for example the scan for raw personal data in the reports.
+     3 of 85 tests, which is 96.4%, so the percentage alone would release it.
+  3. No test got lost. A suite with fewer tests than planned is blocked, even when the rest passes.
+  4. The suites together run at least 70% of the app's code.
+  5. Every --check NAME=OUTCOME is "success", for example the scan for raw personal data in the reports.
 A missing, empty or broken report counts as a failure: no evidence, no release.
 """
 import argparse
@@ -20,31 +21,28 @@ import xml.etree.ElementTree as ET
 
 
 def read_junit(folder):
-    """Counts the tests in every JUnit XML file under a folder, for the whole suite and for each test class."""
-    out = {"tests": 0, "failed": 0, "skipped": 0, "failures": [], "classes": {}}
+    """Counts the tests in every JUnit XML file under a folder, and notes for each one if it passed."""
+    out = {"tests": 0, "failed": 0, "skipped": 0, "failures": [], "cases": []}
     for path in sorted(glob.glob(os.path.join(folder, "**", "*.xml"), recursive=True)):
         try:
             root = ET.parse(path).getroot()
         except ET.ParseError as e:      # a suite that was killed half way leaves a cut file
-            return {"tests": 0, "failed": 0, "skipped": 0, "classes": {},
+            return {"tests": 0, "failed": 0, "skipped": 0, "cases": [],
                     "failures": [{"test": os.path.basename(path), "message": f"broken report: {e}"}]}
         if root.tag not in ("testsuites", "testsuite"):
             continue
         for case in root.iter("testcase"):
-            group = (case.get("classname") or "").split(".")[-1]
-            counts = (out, out["classes"].setdefault(group, {"tests": 0, "failed": 0, "skipped": 0}))
-            for c in counts:
-                c["tests"] += 1
+            name = f"{(case.get('classname') or '').split('.')[-1]}.{case.get('name')}".lstrip(".")
             bad = case.find("failure") if case.find("failure") is not None else case.find("error")
+            skipped = bad is None and case.find("skipped") is not None
+            out["tests"] += 1
+            out["cases"].append({"test": name, "passed": bad is None and not skipped})
             if bad is not None:
-                for c in counts:
-                    c["failed"] += 1
+                out["failed"] += 1
                 text = (bad.get("message") or bad.text or "").strip()
-                name = f"{group}.{case.get('name')}".lstrip(".")
                 out["failures"].append({"test": name, "message": text.splitlines()[0][:200] if text else ""})
-            elif case.find("skipped") is not None:
-                for c in counts:
-                    c["skipped"] += 1
+            elif skipped:
+                out["skipped"] += 1
     return out
 
 
@@ -61,12 +59,18 @@ def passed(counts):
     return counts["tests"] - counts["failed"] - counts["skipped"]      # a skipped test proves nothing, so it is not passed
 
 
-def critical_rule(name, classes, wanted):
-    """Every test of the wanted classes must pass. A class that did not run at all is a failure too."""
-    none = {"tests": 0, "failed": 0, "skipped": 0}
-    each = {c: classes.get(c, none) for c in wanted}
-    tests, good = sum(c["tests"] for c in each.values()), sum(passed(c) for c in each.values())
-    trouble = [f"{c} did not run" if not n["tests"] else f"{c}: {passed(n)} of {n['tests']}" for c, n in each.items() if not n["tests"] or passed(n) < n["tests"]]
+def critical_rule(name, cases, wanted):
+    """Every wanted test must pass. "TransferTests" means the whole class, "BillsTests.payIt" one test with all its
+    data rows. A name that did not run at all is a failure too."""
+    tests = good = 0
+    trouble = []
+    for w in wanted:
+        results = [c["passed"] for c in cases if c["test"] == w or c["test"].startswith((w + ".", w + ": "))]
+        tests, good = tests + len(results), good + sum(results)
+        if not results:
+            trouble.append(f"{w} did not run")
+        elif not all(results):
+            trouble.append(f"{w}: {sum(results)} of {len(results)}")
     return {"rule": f"{name} critical tests", "value": good, "limit": tests, "kind": "all", "ok": not trouble,
             "detail": ", ".join(trouble) or "sign in and money, one failure is enough to block"}
 
@@ -81,7 +85,11 @@ def judge(suites, coverage, limits, checks=None):
                       "ok": rate is not None and rate >= limits["min_pass_rate"],
                       "detail": f"{good} of {s['tests']} passed, {s['failed']} failed, {s['skipped']} skipped" if s["tests"] else "no report"})
     for name, wanted in limits.get("must_pass", {}).items():
-        rules.append(critical_rule(name, suites.get(name, {}).get("classes", {}), wanted))
+        rules.append(critical_rule(name, suites.get(name, {}).get("cases", []), wanted))
+    for name, planned in limits.get("min_tests", {}).items():
+        found = suites.get(name, {}).get("tests", 0)
+        rules.append({"rule": f"{name} tests in the report", "value": found, "limit": planned, "kind": "count", "ok": found >= planned,
+                      "detail": "no test got lost" if found >= planned else f"{planned - found} missing"})
     rules.append({"rule": "Code coverage", "value": coverage, "limit": limits["min_coverage"],
                   "ok": coverage is not None and coverage >= limits["min_coverage"],
                   "detail": "lines and branches of app/ that both suites ran together" if coverage is not None else "no report"})
@@ -101,12 +109,16 @@ def shown(v):
 def result_text(rule):
     if rule.get("kind") == "all":
         return f"{rule['value']} of {rule['limit']}"
+    if rule.get("kind") == "count":
+        return str(rule["value"])
     return shown(rule["value"]) if rule["limit"] is not None else ("clean" if rule["ok"] else "not clean")
 
 
 def needs_text(rule):
     if rule.get("kind") == "all":
         return "all of them"
+    if rule.get("kind") == "count":
+        return f"at least {rule['limit']}"
     return f"at least {rule['limit']}%" if rule["limit"] is not None else "clean"
 
 
@@ -149,7 +161,7 @@ def main():
 
     print(f"QUALITY GATE {'PASSED' if result['passed'] else 'BLOCKED'}\n")
     for r in result["rules"]:
-        print(f"  {'ok  ' if r['ok'] else 'FAIL'}  {r['rule']:<24}{result_text(r):>10}   needs {needs_text(r):<14} {r['detail']}")
+        print(f"  {'ok  ' if r['ok'] else 'FAIL'}  {r['rule']:<25}{result_text(r):>9}   needs {needs_text(r):<14} {r['detail']}")
     print(f"\n  All tests in one percentage: {shown(result['pooled_pass_rate'])} (for information, not a rule)")
     for name, s in suites.items():
         for f in s["failures"]:
