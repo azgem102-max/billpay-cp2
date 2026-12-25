@@ -1,0 +1,27 @@
+# Raw customer data never enters the repository
+customers.raw.csv
+
+# Passwords and local settings
+.env
+*.local
+
+# Written by a run
+target/
+out/
+evidence/
+gate-result/
+bug-hunt-result/
+.allure/
+*.db
+*.db-*
+.coverage*
+!.coveragerc
+*.jtl
+*.log
+__pycache__/
+.ruff_cache/
+
+# Editors
+.idea/
+.vscode/
+*.iml
