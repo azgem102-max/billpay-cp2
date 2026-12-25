@@ -158,7 +158,9 @@ class Scan(unittest.TestCase):
     def test_other_spellings_are_caught(self):
         r = self.raw[4]                                            # an Arabic name
         iban = " ".join(r["iban"][i:i + 4] for i in range(0, 24, 4))
-        for text, field in [(json.dumps(r["full_name"]), "full_name"), (iban, "iban"),
+        latin = next(c["full_name"] for c in self.raw if c["full_name"].isascii())
+        for text, field in [(json.dumps(r["full_name"]), "full_name"), (iban, "iban"), (latin.lower(), "full_name"),
+                            (f'{r["mobile"][:3]}.{r["mobile"][3:6]}.{r["mobile"][6:]}', "mobile"),
                             (r["full_name"].encode("ascii", "xmlcharrefreplace").decode(), "full_name"),
                             ("+966 " + r["mobile"][1:3] + " " + r["mobile"][3:6] + " " + r["mobile"][6:], "mobile"),
                             (r["email"].upper(), "email"), (r["email"].replace("@", "%40"), "email")]:
@@ -211,7 +213,7 @@ class Scan(unittest.TestCase):
         self.put("results.json", "\n".join([
             json.dumps(tool.mask_rows(self.raw)), wrong_id, "TR" + good_id, "BP" + good_id,       # references
             "0." + good_id, good_id + "123", "1766664000", "1766664000123",                      # fractions, times
-            "sha256:a" + good_id + "f", "SA00" + "9" * 20, "2026-11-01T05:55:55.555Z", "10,000.00"]))
+            "sha256:a" + good_id + "f", "SA00" + "9" * 20, "2026-11-01T05:55:55.555Z", "10,000.00", "055.1234567"]))
         code, out = self.scan()
         self.assertEqual(0, code, out)
 
