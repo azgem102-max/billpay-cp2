@@ -141,4 +141,4 @@ python ci/quality_gate.py --suite API=nothing --suite UI=nothing --coverage noth
 
 ## Branches and commits
 
-I work on `feature/cp2-implementation` and open a pull request to `main`. The pipeline runs on the pull request, and I merge only when the gate is green. That is my own rule: GitHub enforces it only for public repositories and paid plans, and this one is private and free. Commit messages follow Conventional Commits, for example `feat:`, `test:`, `ci:`, `docs:`. The first version went in as one block of commits, one for each part of the project. Since then every commit is one change.
+I work on `feature/cp2-implementation` and open a pull request to `main`. The pipeline runs on the pull request, and GitHub lets it into `main` only when the quality gate is green. Commit messages follow Conventional Commits, for example `feat:`, `test:`, `ci:`, `docs:`. The first version went in as one block of commits, one for each part of the project. Since then every commit is one change.
