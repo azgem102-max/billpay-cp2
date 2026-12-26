@@ -2,3 +2,6 @@
 *.png binary
 *.jar binary
 *.zip binary
+
+# Generated reports are evidence, not source code, so GitHub leaves them out of the language bar
+reports/** linguist-generated linguist-detectable=false
