@@ -10,6 +10,10 @@ A customer types 10.555 SAR in a transfer. The app refused it, which is right, b
 
 ![The transfer page with the wrong message](wrong-words.png)
 
+The page of the run on GitHub. The gate is red, Deploy to SIT never started, and the table says why:
+
+![GitHub page of the blocked run: Quality gate failed, Deploy to SIT skipped, UI critical tests 16 of 17](blocked-run.png)
+
 | Job | Result |
 |---|---|
 | Check code and data | success |
@@ -44,6 +48,8 @@ QUALITY GATE BLOCKED
 
 [Run 51813608372 on GitHub](https://github.com/azgem102-max/billpay-cp2/actions/runs/51813608372), commit `520fa01`. The fix is commit `bc87d4b`: the page now says "The amount can have at most 2 decimals."
 
+![GitHub page of the passing run: every job is green, also Deploy to SIT](passing-run.png)
+
 | Job | Result |
 |---|---|
 | Check code and data | success |
@@ -57,6 +63,8 @@ The words of the gate are in [passing-run.txt](passing-run.txt) and [passing-run
 ## The rule of 95% on its own
 
 [Run 51786474131 on GitHub](https://github.com/azgem102-max/billpay-cp2/actions/runs/51786474131), commit `966e88d`
+
+![GitHub page of the run with two broken tests: Quality gate failed, UI pass rate 93.1%](rate-rule-run.png)
 
 This one is older. The gate had no critical tests then, so I broke two UI tests on purpose with `Assert.fail("Deliberate gate test")` and took them out again in the next commit. It had to be two: one failure of 29 is still above 95%. That is how I saw that a percentage is not enough for a bank, and why I added the other rule.
 
